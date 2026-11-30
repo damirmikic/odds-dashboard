@@ -100,6 +100,9 @@ COMPETITIONS = [
     {"id": 192318, "key": "ewq", "name": "Kval. za EuroBasket (Ž)", "country": "FIBA", "code": "EWQ", "mx_id": 2390595},
     {"id": 207012, "key": "lbnd1", "name": "Liga Libana", "country": "Liban", "code": "LBN", "mx_id": 2326643},
     {"id": 238871, "key": "chncbacc", "name": "CBA Club Cup", "country": "Kina", "code": "CHNC", "mx_id": 2376520},
+    {"id": 199576, "key": "fibawcqeu", "name": "Kval. za SP Evropa", "country": "FIBA", "code": "WCQE", "mx_id": 2316223},
+    {"id": 199579, "key": "fibawcqam", "name": "Kval. za SP Amerika", "country": "FIBA", "code": "WCQA", "mx_id": 2322112},
+    {"id": 214318, "key": "chnnbl", "name": "NBL", "country": "Kina", "code": "CHN2", "mx_id": 2342370},
 ]
 MX_COMP = {mid: c["id"] for c in COMPETITIONS for mid in (c["mx_id"], *c.get("mx_extra", ()))}
 
