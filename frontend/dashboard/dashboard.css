@@ -1099,6 +1099,11 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.porcup { --badge: #006600; }
 .comp-badge.syrpl { --badge: #ce1126; }
 .comp-badge.intplicu21 { --badge: #5b2a86; }
+.comp-badge.wcqeuw { --badge: #326295; }
+.comp-badge.geoerovnuli2 { --badge: #e0525f; }
+.comp-badge.itacup { --badge: #008c45; }
+.comp-badge.intfriendliesw { --badge: #66bb6a; }
+.comp-badge.fifaintcup { --badge: #1a5fb4; }
 
 /* ---------------------------------------------------------------- betslip ("Tiket") */
 .slip-selected {
