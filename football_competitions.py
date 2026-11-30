@@ -455,6 +455,15 @@ COMPETITIONS = [
     {"id": 10334, "key": "syrpl", "name": "Premijer liga", "country": "Sirija", "code": "SYR", "merkur": "SYR PL"},
     {"id": 222733, "key": "intplicu21", "name": "Premier League International Cup", "country": "Engleska", "code": "PLIC",
      "merkur": 2400869},
+    {"id": 2012, "key": "wcqeuw", "name": "Kvalifikacije za SP Evropa (žene)", "country": "FIFA", "code": "WCQW",
+     "merkur": "WCQ W"},
+    {"id": 201857, "key": "geoerovnuli2", "name": "Erovnuli Liga 2", "country": "Gruzija", "code": "GEO2",
+     "merkur": "GEO EL2"},
+    {"id": 2147, "key": "itacup", "name": "Kup", "country": "Italija", "code": "ITAC", "merkur": "ITA CUP"},
+    {"id": 2116, "key": "intfriendliesw", "name": "Prijateljske (žene)", "country": "Međunarodno", "code": "INTFW",
+     "merkur": "INT FRW"},
+    {"id": 237783, "key": "fifaintcup", "name": "Interkontinentalni kup", "country": "FIFA", "code": "FIFAIC",
+     "merkur": "FIFA INT CUP"},
 ]
 # PinnWire league names never listed in "Nedostaju" (low-interest leagues MerkurXtip does not offer).
 HIDDEN_MISSING_LEAGUES = {
