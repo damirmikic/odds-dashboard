@@ -425,6 +425,16 @@ class MerkurPairingTests(unittest.TestCase):
         pairs = mx.pair(pin, mer)
         self.assertEqual({k: v[0]["id"] for k, v in pairs.items()}, {"a": 1, "b": 2})
 
+    def test_equal_name_scores_go_to_the_fuller_name_match(self):
+        # "Colorado" also scores 1.0 against "Colorado State", "UTEP" against "UT Arlington" (prefix "ut")
+        pin = [{"id": "a", "comp": 1, "home": "Colorado", "away": "UTEP", "ts": 0},
+               {"id": "b", "comp": 1, "home": "Colorado State", "away": "UT Arlington", "ts": 0}]
+        mer = [{"id": 1, "comp": 1, "home": "Colorado", "away": "UTEP", "ts": 0},
+               {"id": 2, "comp": 1, "home": "Colorado State", "away": "UT Arlington", "ts": 0}]
+        for p_order, m_order in ((pin, mer), (pin[::-1], mer[::-1]), (pin, mer[::-1])):
+            pairs = mx.pair(p_order, m_order)
+            self.assertEqual({k: v[0]["id"] for k, v in pairs.items()}, {"a": 1, "b": 2})
+
 
 class ComparisonTests(unittest.TestCase):
     def test_board_compares_against_fair_odds(self):
