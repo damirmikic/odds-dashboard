@@ -274,6 +274,20 @@ def name_score(a, b):
     return sum(1 for t in short if any(_token_match(t, u) for u in long_)) / len(short)
 
 
+def name_coverage(a, b):
+    """0..1: share of both names' tokens found in the other, exact tokens counting double.
+
+    Breaks ties of name_score, which only looks at the shorter name: "Colorado" scores 1.0 against both "Colorado" and
+    "Colorado State", "UTEP" against both "UTEP" and "UT Arlington" (prefix)."""
+    ta, tb = norm_tokens(a), norm_tokens(b)
+    if not ta or not tb:
+        return 0.0
+
+    def hits(xs, ys):
+        return sum(2 if x in ys else 1 if any(_token_match(x, y) for y in ys) else 0 for x in xs)
+    return (hits(ta, tb) + hits(tb, ta)) / (2 * (len(ta) + len(tb)))
+
+
 # Kickoff gap (minutes) beyond which both team names must match at least partly
 FAR_KICKOFF = 90
 
@@ -282,7 +296,8 @@ def pair(pinnacle, merkur, window_minutes=180, min_score=0.5, score_fn=None):
     """Pair events one-to-one.
 
     pinnacle: [{id, comp, home, away, ts}], merkur: [{id, comp, home, away, ts}] (ts in ms).
-    Only the same competition with kickoff within the window is considered; the best name score wins.
+    Only the same competition with kickoff within the window is considered; the best name score wins, ties go to the
+    fuller name match (name_coverage), then to the closer kickoff.
     `score_fn(pinnacle name, merkur name)` replaces name_score where a sport needs stricter name rules.
     Returns {pinnacle id: (merkur row, score)}.
     """
@@ -305,10 +320,11 @@ def pair(pinnacle, merkur, window_minutes=180, min_score=0.5, score_fn=None):
                 continue  # one matching team plus hours of kickoff gap is a coincidence ("San" in Santomera / El San Martin)
             score = (home + away) / 2
             if score >= min_score:
-                scored.append((score, -diff, p["id"], m["id"], m))
-    scored.sort(key=lambda row: (row[0], row[1]), reverse=True)
+                cover = name_coverage(p["home"], m["home"]) + name_coverage(p["away"], m["away"])
+                scored.append((score, cover, -diff, p["id"], m["id"], m))
+    scored.sort(key=lambda row: row[:3], reverse=True)
     out, used = {}, set()
-    for score, _, pid, mid, m in scored:
+    for score, _, _, pid, mid, m in scored:
         if pid in out or mid in used:
             continue
         out[pid] = (m, round(score, 2))
