@@ -227,8 +227,8 @@ button:disabled { cursor: default; opacity: .45; }
 .comp-badge.sau2 { --badge: #0a7a3d; }
 .comp-badge.austriabw, .comp-badge.autrw, .comp-badge.gerbw, .comp-badge.fraw, .comp-badge.islbw, .comp-badge.norw,
 .comp-badge.espw, .comp-badge.swew, .comp-badge.uslw { --badge: #8d3a9b; }
-.comp-badge.belcpl, .comp-badge.belu21 { --badge: #c8102e; }
-.comp-badge.cafcc { --badge: #1c8a3c; }
+.comp-badge.belcpl, .comp-badge.belu21, .comp-badge.belcup { --badge: #c8102e; }
+.comp-badge.cafcc, .comp-badge.cafccg, .comp-badge.cafcl { --badge: #1c8a3c; }
 .comp-badge.afconq { --badge: #1c8a3c; }
 .comp-badge.afconu23q { --badge: #2e9e4f; }
 .comp-badge.colcup, .comp-badge.argsc { --badge: #c9a227; }
@@ -1007,7 +1007,7 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.facup { --badge: #c8102e; }
 .comp-badge.scochallcup { --badge: #1b4f9c; }
 .comp-badge.uaepl { --badge: #0a7d4b; }
-.comp-badge.unla, .comp-badge.unlb { --badge: #0b2a6f; }
+.comp-badge.unla, .comp-badge.unlb, .comp-badge.unl { --badge: #0b2a6f; }
 .comp-badge.srbprva { --badge: #a3262a; }
 .comp-badge.bhrkc { --badge: #8a1c2b; }
 .comp-badge.egylc { --badge: #c9a227; }
