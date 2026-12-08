@@ -291,6 +291,7 @@ COMPETITIONS = [
     {"id": 233451, "key": "egy2b", "name": "2. divizija B", "country": "Egipat", "code": "EGY3", "merkur_of": 210213},
     {"id": 187707, "key": "kenpl", "name": "Premier liga", "country": "Kenija", "code": "KEN", "merkur": "KEN PL"},
     {"id": 4995, "key": "jpnlc", "name": "Liga kup", "country": "Japan", "code": "JPNLC", "merkur": "JPN LC"},
+    {"id": 2160, "key": "jpncup", "name": "Carev kup", "country": "Japan", "code": "JPNC", "merkur": "JPN CUP"},
     {"id": 207309, "key": "mkdcup", "name": "Kup", "country": "Severna Makedonija", "code": "MKDC", "merkur": "MKD CUP"},
     {"id": 1888, "key": "cypcup", "name": "Kup", "country": "Kipar", "code": "CYPC", "merkur": "CYP CUP"},
     {"id": 10380, "key": "kwtpl", "name": "Premier liga", "country": "Kuvajt", "code": "KUW", "merkur": "KWT PL"},
