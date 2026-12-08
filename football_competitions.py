@@ -305,7 +305,7 @@ COMPETITIONS = [
     {"id": 10921, "key": "colpb", "name": "Primera B", "country": "Kolumbija", "code": "COL2", "merkur": "COL PB"},
     {"id": 2138, "key": "isrtoto", "name": "Toto kup", "country": "Izrael", "code": "ISRLC", "merkur": "ISR TC"},
     {"id": 210948, "key": "tzapl", "name": "Premier liga", "country": "Tanzanija", "code": "TAN", "merkur": "TZA LKB"},
-    {"id": 6619, "key": "uyl", "name": "Liga mladih U19", "country": "UEFA", "code": "UYL", "merkur": "UEFA YL"},
+    {"id": 6619, "key": "uyl", "name": "Liga mladih U19", "country": "UEFA", "code": "UYL", "merkur": 2359392},
     {"id": 220076, "key": "espprimerafed", "name": "Primera Federación", "country": "Španija", "code": "ESP3",
      "merkur": "ESP PR1", "merkur_also": ["ESP PR2"]},
     {"id": 2678, "key": "walpl", "name": "Cymru Premier", "country": "Vels", "code": "WAL", "merkur": "WAL PRM"},
