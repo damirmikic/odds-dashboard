@@ -325,7 +325,7 @@ button:disabled { cursor: default; opacity: .45; }
 .comp-badge.urucup { --badge: #3b8fd1; }
 .comp-badge.egy2a, .comp-badge.egy2b { --badge: #c9a227; }
 .comp-badge.kenpl { --badge: #1f7a3a; }
-.comp-badge.jpnlc { --badge: #bc002d; }
+.comp-badge.jpnlc, .comp-badge.jpncup { --badge: #bc002d; }
 .comp-badge.mkdcup { --badge: #d2302c; }
 .comp-badge.cypcup { --badge: #2c4ea3; }
 .comp-badge.kwtpl { --badge: #007a3d; }
@@ -1065,7 +1065,7 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.ven2 { --badge: #cf9f00; }
 .comp-badge.czenbl, .comp-badge.czecupbb { --badge: #11457e; }
 .comp-badge.gerproa, .comp-badge.gerprob { --badge: #5a5a5a; }
-.comp-badge.autcupbb { --badge: #ed2939; }
+.comp-badge.autslbb, .comp-badge.autcupbb { --badge: #ed2939; }
 .comp-badge.bihd1 { --badge: #002395; }
 .comp-badge.engalanturvey { --badge: #4a3a8c; }
 .comp-badge.intfriendlies { --badge: #2e7d32; }
