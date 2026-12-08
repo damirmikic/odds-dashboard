@@ -314,7 +314,7 @@ button:disabled { cursor: default; opacity: .45; }
 .comp-badge.bul2 { --badge: #00966e; }
 .comp-badge.cacup { --badge: #3a5a78; }
 .comp-badge.ecusb { --badge: #d4a017; }
-.comp-badge.engistsc { --badge: #4a3a8c; }
+.comp-badge.engistsc, .comp-badge.engistn { --badge: #4a3a8c; }
 .comp-badge.geocup { --badge: #c8102e; }
 .comp-badge.mdacup { --badge: #0046ae; }
 .comp-badge.mne1 { --badge: #c40308; }
