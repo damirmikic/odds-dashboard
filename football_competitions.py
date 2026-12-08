@@ -278,6 +278,7 @@ COMPETITIONS = [
     {"id": 227146, "key": "cacup", "name": "Central American Cup", "country": "CONCACAF", "code": "CAC", "merkur": "CAC"},
     {"id": 197248, "key": "ecusb", "name": "Serie B", "country": "Ekvador", "code": "ECU2", "merkur": "ECU SB"},
     {"id": 191446, "key": "engistsc", "name": "Isthmian Division 1 South Central", "country": "Engleska", "code": "ENG8I", "merkur": "ENG ISTS"},
+    {"id": 191445, "key": "engistn", "name": "Isthmian Division 1 North", "country": "Engleska", "code": "ENG8IN", "merkur": "ENG ISTN"},
     {"id": 2044, "key": "geocup", "name": "Kup", "country": "Gruzija", "code": "GEOC", "merkur": "GEO CUP"},
     {"id": 209278, "key": "mdacup", "name": "Kup", "country": "Moldavija", "code": "MDAC", "merkur": "MLD CUP"},
     {"id": 206165, "key": "mne1", "name": "Prva liga", "country": "Crna Gora", "code": "MNE", "merkur": "MNE 1CFL"},
