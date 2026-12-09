@@ -282,7 +282,7 @@ button:disabled { cursor: default; opacity: .45; }
 .comp-badge.qatsl { --badge: #8a1538; }
 .comp-badge.vnmv2 { --badge: #c8102e; }
 .comp-badge.botpremierleag { --badge: #3a5a78; }
-.comp-badge.espcup { --badge: #c60b1e; }
+.comp-badge.espcup, .comp-badge.espcatcup { --badge: #c60b1e; }
 .comp-badge.norcup { --badge: #ba0c2f; }
 .comp-badge.engslcentral { --badge: #4a3a8c; }
 .comp-badge.nedcup { --badge: #ea6a00; }
@@ -1044,7 +1044,8 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.rouda { --badge: #002b7f; }
 .comp-badge.beltd1 { --badge: #b8860b; }
 .comp-badge.taitpbl { --badge: #d52b1e; }
-.comp-badge.croa1 { --badge: #2c4ea3; }
+.comp-badge.croa1, .comp-badge.crocupbb { --badge: #2c4ea3; }
+.comp-badge.ltucupbb { --badge: #006a44; }
 .comp-badge.bnxt { --badge: #e8590c; }
 .comp-badge.fralnb { --badge: #1d3f8f; }
 .comp-badge.geosl { --badge: #c8102e; }
