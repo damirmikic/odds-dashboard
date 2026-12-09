@@ -79,6 +79,8 @@ COMPETITIONS = [
     {"id": 216565, "key": "beltd1", "name": "Top Division 1", "country": "Belgija", "code": "BEL", "mx_id": 2341912},
     {"id": 238434, "key": "taitpbl", "name": "TPBL", "country": "Tajvan", "code": "TPBL", "mx_id": 2375648},
     {"id": 306, "key": "croa1", "name": "A1 liga", "country": "Hrvatska", "code": "CRO", "mx_id": 2313962},
+    {"id": 305, "key": "crocupbb", "name": "Kup", "country": "Hrvatska", "code": "CROC", "mx_id": 2314452},
+    {"id": 484, "key": "ltucupbb", "name": "Kup", "country": "Litvanija", "code": "LTUC", "mx_id": 2390278},
     {"id": 218837, "key": "bnxt", "name": "BNXT liga", "country": "Evropa", "code": "BNXT", "mx_id": 2350882},
     {"id": 414, "key": "fralnb", "name": "LNB Elite", "country": "Francuska", "code": "FRA", "mx_id": 2388436},
     {"id": 208325, "key": "geosl", "name": "Superliga", "country": "Gruzija", "code": "GEO", "mx_id": 2340058},

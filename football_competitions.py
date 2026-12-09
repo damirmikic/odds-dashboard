@@ -246,6 +246,7 @@ COMPETITIONS = [
      "merkur_also": [2390684]},
     {"id": 8128, "key": "qatsl", "name": "Stars League", "country": "Katar", "code": "QAT", "merkur": "QAT QSL"},
     {"id": 2462, "key": "espcup", "name": "Copa del Rey", "country": "Španija", "code": "ESPC", "merkur": "ESP CUP"},
+    {"id": 2469, "key": "espcatcup", "name": "Copa Catalunya", "country": "Španija", "code": "ESPCAT", "merkur": "ESP CC"},
     {"id": 2280, "key": "norcup", "name": "Kup", "country": "Norveška", "code": "NORC", "merkur": "NOR CUP"},
     {"id": 283341, "key": "engslcentral", "name": "Southern Premier League Central", "country": "Engleska", "code": "ENG7C", "merkur": "ENG SLCD"},
     {"id": 1930, "key": "nedcup", "name": "Kup", "country": "Holandija", "code": "NEDC", "merkur": "NLD CUP"},
