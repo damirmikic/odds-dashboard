@@ -229,6 +229,8 @@ ALIASES = {
     "dvtk": "diosgyori vtk",
     "turkey": "turkiye",
     "bih": "bosnia herzegovina",
+    "al mokawloon al arab": "arab contractors",
+    "modern sport": "future fc",
 }
 
 
