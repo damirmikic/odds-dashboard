@@ -1023,6 +1023,7 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.belamat2 { --badge: #fdda24; }
 .comp-badge.belslw { --badge: #ef3340; }
 .comp-badge.itaprim { --badge: #008c45; }
+.comp-badge.irlmsl { --badge: #169b62; }
 .comp-badge.estcup { --badge: #0072ce; }
 .comp-badge.itasdcup { --badge: #008c45; }
 .comp-badge.omnpro { --badge: #db161b; }
@@ -1212,3 +1213,4 @@ body.slip-picking .mc-odds.mc-click:hover {
 .comp-badge.fibawcqeu { --badge: #0c3c8c; }
 .comp-badge.fibawcqam { --badge: #b8860b; }
 .comp-badge.chnnbl { --badge: #a8201a; }
+.comp-badge.turtkblw { --badge: #8d3a9b; }
