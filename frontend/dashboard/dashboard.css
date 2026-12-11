@@ -1019,6 +1019,7 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.svkcup { --badge: #0b4ea2; }
 .comp-badge.ecucup { --badge: #d9a400; }
 .comp-badge.egycup { --badge: #c8102e; }
+.comp-badge.bulcup { --badge: #00966e; }
 .comp-badge.estcup { --badge: #0072ce; }
 .comp-badge.itasdcup { --badge: #008c45; }
 .comp-badge.omnpro { --badge: #db161b; }

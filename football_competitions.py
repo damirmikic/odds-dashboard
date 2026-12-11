@@ -471,6 +471,7 @@ COMPETITIONS = [
      "merkur": "INT FRW"},
     {"id": 237783, "key": "fifaintcup", "name": "Intercontinental Cup", "country": "FIFA", "code": "FIFAIC",
      "merkur": "FIFA INT CUP"},
+    {"id": 1839, "key": "bulcup", "name": "Cup", "country": "Bulgaria", "code": "BULC", "merkur": "BUL CUP"},
 ]
 # PinnWire league names never listed in "Nedostaju" (low-interest leagues MerkurXtip does not offer).
 HIDDEN_MISSING_LEAGUES = {
