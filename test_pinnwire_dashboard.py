@@ -1106,6 +1106,15 @@ class OtherLeagueTests(unittest.TestCase):
         missing, _, _ = dash.unpaired_other(events, offer, {12})
         self.assertEqual(missing, {"2", "3"})  # an offer row already used inside the tracked leagues is not reused
 
+    def test_womens_league_pairs_unmarked_pinnacle_names_with_marked_merkur_names(self):
+        event = {**self.event(1, "Genk", "Zulte Waregem"), "league_name": "Belgium - Super League Women"}
+        senior = {**self.event(2, "Genk", "Zulte Waregem"), "event_id": 2}
+        ts = dash.event_ts(event)
+        offer = [{"id": 11, "home": "Genk W", "away": "Waregem W", "kickOffTime": ts, "live": False}]
+        missing, _, paired = dash.unpaired_other([event, senior], offer, set())
+        self.assertEqual(paired["1"]["id"], 11)
+        self.assertEqual(missing, {"2"})  # the senior match still does not pair with the women's one
+
     def test_pairing_accepts_a_game_listed_the_other_way_round(self):
         events = [self.event(1, "Converge FiberXers", "Rain or Shine Elasto Painters")]
         offer = [{"id": 11, "home": "Rain Or Shine", "away": "Converge Fiberxers",

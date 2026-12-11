@@ -208,6 +208,15 @@ def side_markers(name):
     return frozenset(SIDE_MARKERS.intersection(_ALNUM.findall(text)))
 
 
+def women(home, away, league):
+    """(home, away) with a "W" marker on both when the league or one of the sides says women's, so other_score
+    keeps the sexes apart and pairs Pinnacle's unmarked "Genk" in a women's league with MerkurXtip's "Genk W"
+    (MerkurXtip may also mark only one team, "Kaunas W" against "Avarca")."""
+    if "women" in (league or "").lower() or any("w" in side_markers(n) for n in (home, away)):
+        return tuple(n if "w" in side_markers(n) else f"{n} W" for n in (home, away))
+    return home, away
+
+
 def other_score(pinnacle, merkur):
     return 0.0 if side_markers(pinnacle) != side_markers(merkur) else mx.name_score(pinnacle, merkur)
 
@@ -247,10 +256,12 @@ def offered_other(events, rows):
 def unpaired_other(events, offer, used, merkur_ts=lambda r: r.get("kickOffTime") or 0, is_prematch=mx.is_prematch):
     """({pinnacle id} unpaired, {pinnacle id: hint}, {pinnacle id: MerkurXtip row} paired) of untracked events;
     `used` are MerkurXtip ids already paired within the tracked competitions."""
-    pin = [{"id": str(e["event_id"]), "comp": "*", "home": e.get("home", ""), "away": e.get("away", ""),
-            "ts": event_ts(e)} for e in events]
-    mer = [{"id": r["id"], "comp": "*", "home": r.get("home", ""), "away": r.get("away", ""),
-            "ts": merkur_ts(r), "row": r} for r in offer if r["id"] not in used and is_prematch(r)]
+    pin = [{"id": str(e["event_id"]), "comp": "*", "ts": event_ts(e),
+            **dict(zip(("home", "away"), women(e.get("home", ""), e.get("away", ""), e.get("league_name"))))}
+           for e in events]
+    mer = [{"id": r["id"], "comp": "*", "ts": merkur_ts(r), "row": r,
+            **dict(zip(("home", "away"), women(r.get("home", ""), r.get("away", ""), r.get("leagueName"))))}
+           for r in offer if r["id"] not in used and is_prematch(r)]
     # both team orders: MerkurXtip sometimes lists a game the other way round than Pinnacle
     both_orders = mer + [{**m, "home": m["away"], "away": m["home"]} for m in mer]
     paired = mx.pair(pin, both_orders, OTHER_WINDOW, OTHER_MIN_SCORE, other_score)
