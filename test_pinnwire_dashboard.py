@@ -1255,7 +1255,7 @@ class BasketballPeriodTests(unittest.TestCase):
         rows = bb.compare(pin, bb.merkur_markets(self.ROW, "ht"), "ht", 0.71)
         self.assertEqual({r["period"] for r in rows}, {"ht"})
         items = bb.value_items(1, rows)
-        self.assertTrue(all(i["period"] == "ht" and i["periodLabel"] == "1. poluvreme" for i in items))
+        self.assertTrue(all(i["period"] == "ht" and i["periodLabel"] == "1st half" for i in items))
 
 
 class DropTests(unittest.TestCase):
