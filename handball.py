@@ -161,12 +161,7 @@ PREFIXES = {"ft": "", "h1": "1H "}
 
 # ------------------------------------------------------------------------- pairing
 
-def women(home, away, league):
-    """(home, away) with a "W" marker on both when the league or one of the sides says women's, so
-    common.other_score keeps the sexes apart (MerkurXtip may mark only one team, "Kaunas W" against "Avarca")."""
-    if "women" in (league or "").lower() or any("w" in common.side_markers(n) for n in (home, away)):
-        return tuple(n if "w" in common.side_markers(n) else f"{n} W" for n in (home, away))
-    return home, away
+women = common.women
 
 
 def pair_inputs(events, offer, is_prematch=mx.is_prematch):
