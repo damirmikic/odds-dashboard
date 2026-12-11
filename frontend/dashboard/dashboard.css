@@ -1021,6 +1021,7 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.egycup { --badge: #c8102e; }
 .comp-badge.bulcup { --badge: #00966e; }
 .comp-badge.belamat2 { --badge: #fdda24; }
+.comp-badge.belslw { --badge: #ef3340; }
 .comp-badge.estcup { --badge: #0072ce; }
 .comp-badge.itasdcup { --badge: #008c45; }
 .comp-badge.omnpro { --badge: #db161b; }

@@ -408,6 +408,8 @@ class MerkurPairingTests(unittest.TestCase):
         self.assertEqual(mx.name_score("Diosgyori VTK", "DVTK"), 1.0)
         self.assertEqual(mx.name_score("Al Mokawloon Al Arab", "Arab Contractors"), 1.0)
         self.assertEqual(mx.name_score("Modern Sport", "Future FC"), 1.0)
+        self.assertEqual(mx.name_score("Omonia 29is Maiou", "Omonia 29th May"), 1.0)
+        self.assertEqual(mx.name_score("Ypsonas", "Krasava"), 1.0)
         self.assertEqual(mx.name_score("Bergantinos", "Girona B"), 0.0)
         self.assertEqual(mx.name_score("Basconia", "UD Logrones B"), 0.0)
         self.assertEqual(dash.other_score("Colchester United", "Colchester U21"), 0.0)

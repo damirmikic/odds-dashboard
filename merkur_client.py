@@ -231,6 +231,8 @@ ALIASES = {
     "bih": "bosnia herzegovina",
     "al mokawloon al arab": "arab contractors",
     "modern sport": "future fc",
+    "omonia 29is maiou": "omonia 29th may",
+    "ypsonas": "krasava",
 }
 
 
