@@ -77,15 +77,15 @@ class MerkurAPI:
         try:
             r = self.s.get(f"{BASE}{path}", params=params, timeout=self.timeout)
         except requests.RequestException as exc:
-            raise RuntimeError(f"MerkurXtip nije dostupan: {exc}") from exc
+            raise RuntimeError(f"MerkurXtip is not available: {exc}") from exc
         if r.status_code == 404:
-            raise LookupError("MerkurXtip nema ovaj meč.")
+            raise LookupError("MerkurXtip does not have this match.")
         if r.status_code != 200:
             raise RuntimeError(f"MerkurXtip {path} -> HTTP {r.status_code}")
         try:
             return r.json()
         except ValueError as exc:
-            raise RuntimeError("MerkurXtip je vratio neispravan JSON.") from exc
+            raise RuntimeError("MerkurXtip returned invalid JSON.") from exc
 
     def offer(self):
         data = self._get(self.offer_path, annex=0)
@@ -94,7 +94,7 @@ class MerkurAPI:
     def match(self, match_id):
         data = self._get(MATCH_PATH.format(id=match_id), annex=0, locale="sr")
         if not isinstance(data, dict) or not data.get("odds"):
-            raise LookupError("MerkurXtip nema kvote za ovaj meč.")
+            raise LookupError("MerkurXtip has no odds for this match.")
         return data
 
 

@@ -1,5 +1,5 @@
 // Formatting of odds, lines, percentages and times, and the colour classes of price cells.
-export const LOCALE = "sr-Latn-RS";
+export const LOCALE = "en-GB";
 
 export const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
@@ -8,10 +8,10 @@ export const clockFmt = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minut
 const dayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" });
 
 export const DAY_FILTERS = [
-  ["all", "Sve"],
-  ["today", "Danas"],
-  ["tomorrow", "Sutra"],
-  ["week", "7 dana"],
+  ["all", "All"],
+  ["today", "Today"],
+  ["tomorrow", "Tomorrow"],
+  ["week", "7 days"],
 ];
 
 export function dayKey(date) {
@@ -22,8 +22,8 @@ export function dayLabel(date) {
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate() + 1);
-  if (dayKey(date) === dayKey(today)) return "Danas";
-  if (dayKey(date) === dayKey(tomorrow)) return "Sutra";
+  if (dayKey(date) === dayKey(today)) return "Today";
+  if (dayKey(date) === dayKey(tomorrow)) return "Tomorrow";
   const label = dayFmt.format(date);
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
@@ -55,7 +55,7 @@ export function fmtLine(line, signed) {
 // Handicap/total line label; AH 0 is MerkurXtip "X vraća ulog" (draw no bet).
 export function marketLine(group, line) {
   if (line == null) return "";
-  if (group === "Hendikep" && line === 0) return "0 · X vraća ulog";
+  if (group === "Hendikep" && line === 0) return "0 · draw no bet";
   return fmtLine(line, group.startsWith("Hendikep"));
 }
 
@@ -121,9 +121,9 @@ export function merkurClass(odds, pinnacle, ev, prev) {
 export function merkurTitle(odds, pinnacle, fair, ev, prev) {
   return [
     `Pinnacle ${fmtOdds(pinnacle)}`,
-    `fer ${fmtOdds(fair)}`,
-    `razlika ${fmtEv(ev)}`,
-    prev && prev !== odds ? `prethodna MX ${fmtOdds(prev)}` : null,
+    `fair ${fmtOdds(fair)}`,
+    `diff ${fmtEv(ev)}`,
+    prev && prev !== odds ? `previous MX ${fmtOdds(prev)}` : null,
   ].filter(Boolean).join(" · ");
 }
 
@@ -131,3 +131,22 @@ export function merkurTitle(odds, pinnacle, fair, ev, prev) {
 export function fmtWhen(date) {
   return dayKey(date) === dayKey(new Date()) ? timeFmt.format(date) : fmtKickoffShort(date);
 }
+
+// English names of the compare-row groups. The groups stay Serbian in the data because they are identifiers
+// (drop matching, CLV signatures, price history and mark keys, bet slip ids); only the shown text is translated.
+// The server has the same table (common.GROUP_LABELS) for the board's best-edge label.
+const GROUP_LABELS = {
+  Pobednik: "Winner", Hendikep: "Handicap", "Ukupno golova": "Total goals", "Ukupno poena": "Total points",
+  "Ukupno rundi": "Total rounds", "Golovi domaćin": "Home goals", "Golovi gost": "Away goals",
+  "Poeni domaćin": "Home points", "Poeni gost": "Away points", "Hendikep setova": "Set handicap",
+  "Ukupno setova": "Total sets", "Hendikep gemova": "Game handicap", "Ukupno gemova": "Total games",
+  "Gemovi igrač 1": "Player 1 games", "Gemovi igrač 2": "Player 2 games",
+  "Igrač 1 osvaja set": "Player 1 wins a set", "Igrač 2 osvaja set": "Player 2 wins a set",
+};
+
+export const groupLabel = (group) => GROUP_LABELS[group] || group;
+
+// Outcome labels stored before the UI was in English (CLV signals, saved bet slips).
+const OLD_OUTCOME_LABELS = { "Više": "Over", Manje: "Under", Da: "Yes", Ne: "No" };
+
+export const outcomeLabel = (label) => OLD_OUTCOME_LABELS[label] || label;

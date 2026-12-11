@@ -91,9 +91,9 @@ def load_config():
     except FileNotFoundError:
         return {}
     except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Ne mogu da pročitam data/pinnwire_config.json: {exc}") from exc
+        raise RuntimeError(f"Cannot read data/pinnwire_config.json: {exc}") from exc
     if not isinstance(data, dict):
-        raise RuntimeError("data/pinnwire_config.json mora sadržati JSON objekat.")  # noqa: TRY004 (shown in the UI)
+        raise RuntimeError("data/pinnwire_config.json must hold a JSON object.")  # noqa: TRY004 (shown in the UI)
     return data
 
 
@@ -103,7 +103,7 @@ def current_api_key():
 
 def save_api_key(api_key):
     if not api_key or not api_key.strip():
-        raise ValueError("API ključ ne može biti prazan.")
+        raise ValueError("The API key cannot be empty.")
     os.makedirs(DATA, exist_ok=True)
     config = load_config()
     config["api_key"] = api_key.strip()
@@ -238,10 +238,10 @@ def summary(event, track, cleaned=False):
 COMPARE_GROUPS = [
     # (key in decoded markets, group label, outcome labels)
     ("ml", "1X2", (("home", "1"), ("draw", "X"), ("away", "2"))),
-    ("totals", "Ukupno golova", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno golova", (("over", "Over"), ("under", "Under"))),
     ("spreads", "Hendikep", (("home", "1"), ("away", "2"))),
 ]
-OU_SIDES = (("over", "Više"), ("under", "Manje"))
+OU_SIDES = (("over", "Over"), ("under", "Under"))
 # compare row group -> PinnWire drop market, for the MerkurXtip price on a drop alert
 DROP_GROUPS = {"1X2": "moneyline", "Hendikep": "spread", "Ukupno golova": "total"}
 
@@ -315,8 +315,8 @@ def merkur_info(row, event, score=None):
     }
 
 
-PERIOD_LABELS = {"ft": "Ceo meč", "ht": "1. poluvreme"}
-PREFIXES = {"ft": "", "ht": "1.pol "}
+PERIOD_LABELS = {"ft": "Full match", "ht": "1st half"}
+PREFIXES = {"ft": "", "ht": "1H "}
 
 
 def period_rows(rows):
@@ -678,12 +678,12 @@ class DashboardState(common.SnapshotState):
                 event = (self.events or {}).get(event_id)
                 fetched = self.fetched_at
             if event is None:
-                raise LookupError("Meč nije u ponudi (možda je počeo ili uklonjen).")
+                raise LookupError("Match is not in the offer (it may have started or been removed).")
         return {
             "match": summary(event, self.history.track(event_id)),
             "periods": [
-                {"key": "ft", "label": "Ceo meč", **period_detail(event, 0)},
-                {"key": "ht", "label": "1. poluvreme", **period_detail(event, 1)},
+                {"key": "ft", "label": "Full match", **period_detail(event, 0)},
+                {"key": "ht", "label": "1st half", **period_detail(event, 1)},
             ],
             "fetchedAt": fetched,
             "callsToday": self.history.calls_today(),
@@ -773,7 +773,7 @@ class DropFeed:
             for frames in stream:
                 if not self.connected:
                     self.connected, self.error, self.since, wait = True, "", utc_stamp(), 1
-                    log.info("Drop stream povezan")
+                    log.info("Drop stream connected")
                 self.add(frames)
             self.error = ""
         except PermissionError as exc:
@@ -781,9 +781,9 @@ class DropFeed:
         except RuntimeError as exc:
             self.error = str(exc)
         except Exception as exc:  # noqa: BLE001 (the stream must outlive a bug in one frame, like ClvWorker)
-            self.error, bug = f"Greška u drop streamu: {exc!r}", exc
+            self.error, bug = f"Drop stream error: {exc!r}", exc
         if self.connected:
-            log.info("Drop stream prekinut (povezan od %s)", self.since)
+            log.info("Drop stream dropped (connected since %s)", self.since)
         if self.error and self.error != previous_error:  # the same failure again is not a new log line
             log.log(logging.ERROR if bug else logging.WARNING, "Drop stream: %s", self.error, exc_info=bug)
         self.connected = False
@@ -814,7 +814,7 @@ STATUS_EVERY = 3600  # seconds between the status lines in the log
 def log_status(states):
     """One line of how the app stands, so the log shows a slow decline as well as outright failures."""
     sports = ", ".join(f"{sport} {len(state.events or ())}/{len(state.pairs)}" for sport, state in states.items())
-    log.info("Stanje (mečevi/upareni): %s; drop stream %s", sports, "povezan" if DROPS.connected else "nije povezan")
+    log.info("State (matches/paired): %s; drop stream %s", sports, "connected" if DROPS.connected else "not connected")
 
 
 class ClvWorker:
@@ -890,31 +890,31 @@ def start_marks(path=MARKS_PATH):
 
 def marks_store():
     if MARKS is None:
-        raise LookupError("Oznake nisu otvorene.")
+        raise LookupError("Marks are not open.")
     return MARKS
 
 
 def history_response(query):
     """Stored price history of one board match, for the line-movement charts in the odds modals."""
     if PRICES is None:
-        raise LookupError("Istorija kvota nije otvorena.")
+        raise LookupError("Price history is not open.")
     sport = (query.get("sport") or ["football"])[0]
     match_id = (query.get("id") or [""])[0]
     if sport not in SPORT_STATES or not match_id.isdigit():
-        raise LookupError("Neispravni parametri.")
+        raise LookupError("Invalid parameters.")
     return {"series": PRICES.series(sport, match_id), "keepHours": price_history.KEEP_HOURS}
 
 
 def clv_response(query):
     if CLV is None:
-        raise LookupError("CLV baza nije otvorena.")
+        raise LookupError("CLV database is not open.")
     sport = (query.get("sport") or [""])[0] or None
     if sport is not None and sport not in SPORT_STATES:
-        raise LookupError("Nepoznat sport.")
+        raise LookupError("Unknown sport.")
     try:
         days = min(365, max(1, int((query.get("days") or ["30"])[0])))
     except ValueError:
-        raise LookupError("Neispravni parametri.")
+        raise LookupError("Invalid parameters.")
     return CLV.stats(sport=sport, days=days)
 
 
@@ -923,12 +923,12 @@ def drops_response(query):
     for paired matches, the MerkurXtip price of the same outcome (`merkur / nvp - 1` is its edge)."""
     sport = (query.get("sport") or ["football"])[0]
     if sport not in DROP_SPORTS:
-        raise LookupError("Nepoznat sport.")
+        raise LookupError("Unknown sport.")
     try:
         min_pct = max(1.0, float((query.get("min") or ["3"])[0]))
         max_age = min(DROP_KEEP, max(10, int((query.get("age") or ["300"])[0])))
     except ValueError:
-        raise LookupError("Neispravni parametri.")
+        raise LookupError("Invalid parameters.")
     state = SPORT_STATES[sport]
     quotes = state.quotes
     owns = getattr(state, "owns", None)  # handball shares its PinnWire sport with volleyball
@@ -974,12 +974,12 @@ class Handler(BaseHTTPRequestHandler):
         relative = "index.html" if path in ("", "/") else path.lstrip("/")
         candidate = os.path.abspath(os.path.join(self.static_root, relative))
         if os.path.commonpath((self.static_root, candidate)) != self.static_root or not os.path.isfile(candidate):
-            return self.send_error_json(404, "Stranica nije pronađena. Pokreni `npm run build` u frontend folderu.")
+            return self.send_error_json(404, "Page not found. Run `npm run build` in the frontend folder.")
         try:
             with open(candidate, "rb") as static_file:
                 content = static_file.read()
         except OSError as exc:
-            return self.send_error_json(500, f"Ne mogu da pročitam statički fajl: {exc}")
+            return self.send_error_json(500, f"Cannot read the static file: {exc}")
         content_type = (STATIC_TYPES.get(os.path.splitext(candidate)[1].lower())
                         or mimetypes.guess_type(candidate)[0] or "application/octet-stream")
         self.send_response(200)
@@ -1017,7 +1017,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(200, state.board(refresh=refresh, full=full))
                 event_id = unquote(event_id or "").strip("/")
                 if not event_id.isdigit():
-                    return self.send_error_json(400, "Neispravan ID događaja.")
+                    return self.send_error_json(400, "Invalid event ID.")
                 # only football re-reads a match from PinnWire; the other sports take it from the snapshot
                 extra = {"refresh": refresh} if sport == "football" else {}
                 return self.send_json(200, state.match(event_id, **extra))
@@ -1037,29 +1037,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def internal_error(self, exc):
         log.error("%s %s: %r", self.command, urlparse(self.path).path, exc, exc_info=exc)
-        return self.send_error_json(500, f"Interna greška servera: {exc!r}")
+        return self.send_error_json(500, f"Internal server error: {exc!r}")
 
     def do_POST(self):
         path = urlparse(self.path).path
         if path not in ("/api/config", "/api/marks"):
-            return self.send_error_json(404, "Ruta nije pronađena.")
+            return self.send_error_json(404, "Route not found.")
         # a JSON body needs a CORS preflight, which this server never grants, so another site open in the
         # browser cannot post a form or text/plain body here and replace the API key
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
-            return self.send_error_json(415, "Zahtev mora biti application/json.")
+            return self.send_error_json(415, "The request must be application/json.")
         try:
             content_length = int(self.headers.get("Content-Length", "0"))
             if content_length > 4096:
-                return self.send_error_json(413, "Zahtev je prevelik.")
+                return self.send_error_json(413, "The request is too large.")
             body = json.loads(self.rfile.read(content_length) or b"{}")
             if not isinstance(body, dict):
-                return self.send_error_json(400, "Neispravan format zahteva.")
+                return self.send_error_json(400, "Invalid request format.")
             if path == "/api/marks":
                 # the basic-auth user, set by the reverse proxy (deploy/Caddyfile, deploy/nginx.conf)
                 user = self.headers.get("X-Remote-User", "")
                 return self.send_json(200, {"mark": marks_store().set(body, SPORT_STATES, user=user)})
             save_api_key(body.get("apiKey", ""))
-            log.info("API ključ je promenjen")
+            log.info("API key changed")
             for state in SPORT_STATES.values():
                 state.reset()
             DROPS.reconnect()
@@ -1071,7 +1071,7 @@ class Handler(BaseHTTPRequestHandler):
         except RuntimeError as exc:
             return self.send_error_json(500, str(exc))
         except OSError as exc:
-            return self.send_error_json(500, f"Ne mogu da sačuvam podešavanje: {exc}")
+            return self.send_error_json(500, f"Cannot save the setting: {exc}")
         except Exception as exc:  # noqa: BLE001 (a bug answers 500 instead of dropping the connection)
             return self.internal_error(exc)
 
@@ -1093,12 +1093,12 @@ def main():
     try:
         httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as exc:
-        parser.error(f"Port {args.port} je zauzet (da li dashboard već radi?): {exc}")
+        parser.error(f"Port {args.port} is in use (is the dashboard already running?): {exc}")
     host = "127.0.0.1" if args.host in ("0.0.0.0", "") else args.host
     url = f"http://{host}:{args.port}"
     applog.setup(LOGS)  # after the bind: a second server that exits above must not touch the first one's log
     active_bookie = set_active_bookie(args.bookie)
-    log.info("Server pokrenut: %s  (bookie: %s, Ctrl+C za prekid)", url, active_bookie.label)
+    log.info("Server started: %s  (bookie: %s, Ctrl+C to stop)", url, active_bookie.label)
     DROPS.start()
     start_prices()
     start_marks()
@@ -1108,7 +1108,7 @@ def main():
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        log.info("Server zaustavljen")
+        log.info("Server stopped")
     finally:
         httpd.server_close()
 

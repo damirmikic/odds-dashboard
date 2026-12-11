@@ -134,10 +134,27 @@ def compare_row(group, line, labels, merkur, pinnacle, max_bet=None, derived=Fal
     }
 
 
+# English names of the compare-row groups. The groups themselves stay as they are: they are identifiers
+# (DROP_GROUPS, the CLV signature, the price history and value mark keys), so only the shown text is translated.
+# The UI has the same table in frontend/dashboard/format.js (GROUP_LABELS).
+GROUP_LABELS = {
+    "Pobednik": "Winner", "Hendikep": "Handicap", "Ukupno golova": "Total goals", "Ukupno poena": "Total points",
+    "Ukupno rundi": "Total rounds", "Golovi domaćin": "Home goals", "Golovi gost": "Away goals",
+    "Poeni domaćin": "Home points", "Poeni gost": "Away points", "Hendikep setova": "Set handicap",
+    "Ukupno setova": "Total sets", "Hendikep gemova": "Game handicap", "Ukupno gemova": "Total games",
+    "Gemovi igrač 1": "Player 1 games", "Gemovi igrač 2": "Player 2 games",
+    "Igrač 1 osvaja set": "Player 1 wins a set", "Igrač 2 osvaja set": "Player 2 wins a set",
+}
+
+
+def group_label(group):
+    return GROUP_LABELS.get(group, group)
+
+
 def market_label(group, line):
     if group == "Hendikep" and line == 0:
-        return "X vraća ulog"  # AH 0 = MerkurXtip draw no bet
-    return group + ("" if line is None else f" {line:g}")
+        return "Draw no bet"  # AH 0 = MerkurXtip "X vraća ulog"
+    return group_label(group) + ("" if line is None else f" {line:g}")
 
 
 def best_edge(period_rows, prefixes):
@@ -198,7 +215,7 @@ def other_score(pinnacle, merkur):
 def split_league(name):
     """"England - EFL Cup" -> ("England", "EFL Cup"); names without a country stay whole."""
     country, sep, league = (name or "").partition(" - ")
-    return (country.strip(), league.strip()) if sep else ("Ostalo", (name or "").strip())
+    return (country.strip(), league.strip()) if sep else ("Other", (name or "").strip())
 
 
 def other_competitions(matches):
@@ -294,7 +311,7 @@ class SnapshotState:
     def get_api(self):
         key = self.key_fn()
         if not key:
-            raise PermissionError("Unesi PinnWire API ključ da učitaš ponudu.")
+            raise PermissionError("Enter a PinnWire API key to load the odds.")
         with self.lock:
             if self.api is None or self.api_key != key:
                 self.api = pw.PinnWireAPI(key)
@@ -389,13 +406,13 @@ class SnapshotState:
             self.fetch_error = str(exc)
             raise
         if self.fetch_error:
-            log.info("%s: PinnWire ponovo radi", self.label)
+            log.info("%s: PinnWire is back", self.label)
             self.fetch_error = ""
         after = len(self.events or ())
         if full:
-            log.info("%s: pun snapshot, %d mečeva (pre: %d)", self.label, after, before)
+            log.info("%s: full snapshot, %d matches (before: %d)", self.label, after, before)
         if before >= SNAPSHOT_DROP_MIN and after < before / 2:
-            log.warning("%s: broj mečeva je pao sa %d na %d", self.label, before, after)
+            log.warning("%s: match count dropped from %d to %d", self.label, before, after)
 
     def set_bookie(self, bookie):
         """Switch the active bookie adapter and clear cached pairing state."""
@@ -421,7 +438,7 @@ class SnapshotState:
         if after and after != before:
             log.warning("%s: %s: %s", self.label, self.bookie.label, after)
         elif before and not after:
-            log.info("%s: %s ponovo radi", self.label, self.bookie.label)
+            log.info("%s: %s is back", self.label, self.bookie.label)
         return offer
 
     def record(self, sport, observed, values):

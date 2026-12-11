@@ -21,7 +21,7 @@ const STATUS_RETRY_SECONDS = 5;
 
 const DROP_OPTIONS = [2, 3, 5, 10];
 
-const fmtAuto = (sec) => (!sec ? "isklj." : sec < 60 ? `${sec} sek` : `${sec / 60} min`);
+const fmtAuto = (sec) => (!sec ? "off" : sec < 60 ? `${sec} s` : `${sec / 60} min`);
 
 function KeyPanel({ onSaved }) {
   const [apiKey, setApiKey] = useState("");
@@ -48,18 +48,18 @@ function KeyPanel({ onSaved }) {
 
   return (
     <section className="key-panel">
-      <h1>Poveži PinnWire</h1>
-      <p>Ključ se čuva lokalno (data/pinnwire_config.json) i šalje samo sa ovog servera na pinnwire.com.</p>
+      <h1>Connect PinnWire</h1>
+      <p>The key is stored locally (data/pinnwire_config.json) and only sent from this server to pinnwire.com.</p>
       <form onSubmit={submit}>
         <input
           type="password"
           autoComplete="off"
-          placeholder="PinnWire API ključ"
+          placeholder="PinnWire API key"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
           required
         />
-        <button className="button primary" type="submit" disabled={saving}>{saving ? "Čuvam…" : "Poveži"}</button>
+        <button className="button primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Connect"}</button>
       </form>
       {error && <p className="state error" role="alert">{error}</p>}
     </section>
@@ -130,7 +130,7 @@ export default function App() {
       setCallsToday(data.callsToday);
     } catch (err) {
       setError(err.message);
-      if (err.message.includes("ključ")) setApiKeySet(false);
+      if (err.message.includes("API key")) setApiKeySet(false);
     } finally {
       setLoading(false);
     }
@@ -271,7 +271,7 @@ export default function App() {
   useEffect(() => writeStored("pb.topOnly", topOnly), [topOnly]);
 
   const competitions = useMemo(() => board?.competitions || [], [board]);
-  // "Nedostaju" also lists the rest of the PinnWire feed: leagues outside `competitions` that MerkurXtip does not offer
+  // "Missing" also lists the rest of the PinnWire feed: leagues outside `competitions` that MerkurXtip does not offer
   const otherCompetitions = board?.otherCompetitions;
   const allCompetitions = useMemo(() => [...competitions, ...(otherCompetitions || [])], [competitions, otherCompetitions]);
   const compById = useMemo(() => new Map(allCompetitions.map((c) => [c.id, c])), [allCompetitions]);
@@ -374,7 +374,7 @@ export default function App() {
         extraClass: row ? evClass(row.best) : "",
         disabled: inValue ? !row : !c.count,
         active: inValue ? valueLeague === String(c.id) : competition === c.key,
-        title: row ? `${row.count} ishoda na ${row.matches.size} mečeva, najveća razlika vs fer ${fmtEv(row.best)}` : undefined,
+        title: row ? `${row.count} outcomes in ${row.matches.size} matches, largest diff vs fair ${fmtEv(row.best)}` : undefined,
       };
     };
     const map = new Map();
@@ -385,8 +385,8 @@ export default function App() {
     return [...map.values()];
   }, [menuCompetitions, inValue, valueSummary, valueLeague, competition]);
   const allItem = inValue
-    ? { id: null, key: "all", label: "Sve lige", count: levelValues.length, active: valueLeague === "all" }
-    : { id: null, key: "all", label: "Sve", count: inMissing ? missingTotal : totalCount, active: competition === "all" };
+    ? { id: null, key: "all", label: "All leagues", count: levelValues.length, active: valueLeague === "all" }
+    : { id: null, key: "all", label: "All", count: inMissing ? missingTotal : totalCount, active: competition === "all" };
 
 
   return (
@@ -397,26 +397,26 @@ export default function App() {
           <span className="logo" aria-hidden="true">P</span>
           <div>
             <strong>Xtip Monitor</strong>
-            <small>{allValue ? "Value, svi sportovi" : SPORT_VIEWS[sport]?.label || "Fudbal"} · Pinnacle vs MerkurXtip</small>
+            <small>{allValue ? "Value, all sports" : SPORT_VIEWS[sport]?.label || "Football"} · Pinnacle vs MerkurXtip</small>
           </div>
         </div>
 
         <div className="status">
           {cur?.fetchedAt && (
-            <span title={cur.mode === "delta" ? "Delta osvežavanje: preuzete samo promene" : "Pun snapshot"}>
+            <span title={cur.mode === "delta" ? "Delta refresh: only the changes were fetched" : "Full snapshot"}>
               <i className={`dot${curLoading ? " busy" : ""}`} />
               {clockFmt.format(new Date(cur.fetchedAt))}
-              <em>{cur.mode === "delta" ? `Δ ${cur.changed} promena` : "pun snapshot"}</em>
+              <em>{cur.mode === "delta" ? `Δ ${cur.changed} changes` : "full snapshot"}</em>
             </span>
           )}
           {cur?.merkur && (
             <span
               className={cur.merkur.error ? "status-error" : ""}
-              title={cur.merkur.error || "MerkurXtip ponuda: upareni mečevi / mečevi ovih takmičenja u ponudi"}
+              title={cur.merkur.error || "MerkurXtip offer: paired matches / matches of these competitions in the offer"}
             >
               MX {cur.merkur.fetchedAt ? clockFmt.format(new Date(cur.merkur.fetchedAt)) : "—"}
-              <em>upareno {cur.merkur.paired}/{cur.merkur.offered}</em>
-              {cur.merkur.error && <em>· greška</em>}
+              <em>paired {cur.merkur.paired}/{cur.merkur.offered}</em>
+              {cur.merkur.error && <em>· error</em>}
             </span>
           )}
         </div>
@@ -427,12 +427,12 @@ export default function App() {
             type="button"
             className="button ghost"
             onClick={toggleTheme}
-            title={theme === "dark" ? "Svetla tema" : "Tamna tema"}
+            title={theme === "dark" ? "Light theme" : "Dark theme"}
           >
             {theme === "dark" ? "☀" : "☾"}
           </button>
           {pwa.canInstall && (
-            <button type="button" className="button ghost" onClick={pwa.install} title="Instaliraj Xtip Monitor kao aplikaciju">
+            <button type="button" className="button ghost" onClick={pwa.install} title="Install Xtip Monitor as an app">
               ⤓ Instaliraj
             </button>
           )}
@@ -443,30 +443,30 @@ export default function App() {
             </select>
           </label>
           <button type="button" className="button primary" onClick={() => reload("refresh")} disabled={!apiKeySet || curLoading}>
-            ↻ Osveži
+            ↻ Refresh
           </button>
           <button
             type="button"
             className="button ghost"
             onClick={() => reload("full")}
             disabled={!apiKeySet || curLoading}
-            title="Preuzmi kompletan snapshot umesto samo promena"
+            title="Fetch a complete snapshot instead of only the changes"
           >
-            Pun reload
+            Full reload
           </button>
         </div>
       </header>
 
       {(!pwa.online || cur?.__cachedAt || serverDown) && (
         <div className="offline-banner" role="status">
-          {!pwa.online ? "Offline." : "Server nije dostupan."}{" "}
+          {!pwa.online ? "Offline." : "Server not available."}{" "}
           {cur?.__cachedAt
-            ? `Prikazane su poslednje sačuvane kvote${
+            ? `Showing the last saved odds${
                 Number.isNaN(new Date(cur.__cachedAt).getTime()) ? "" : ` (${clockFmt.format(new Date(cur.__cachedAt))})`
-              } — nisu žive.`
-            : "Kvote se ne mogu osvežiti dok veza ne proradi."}{" "}
-          Ponovo pokušavam automatski.
-          <button type="button" className="button small" onClick={() => window.location.reload()}>Osveži stranu</button>
+              }, not live.`
+            : "Odds cannot refresh until the connection is back."}{" "}
+          Retrying automatically.
+          <button type="button" className="button small" onClick={() => window.location.reload()}>Reload page</button>
         </div>
       )}
 
@@ -477,7 +477,7 @@ export default function App() {
           <SideMenu sport="" onSport={pickSport} sportCounts={menuCounts} searching={searching} alerts={alertsTab} valueTab={valueTab} />
           <div className="content">
         <div className="segmented view-switch">
-          <button type="button" className={alertsPage === "drops" ? "active" : ""} onClick={() => setAlertsPage("drops")}>Padovi</button>
+          <button type="button" className={alertsPage === "drops" ? "active" : ""} onClick={() => setAlertsPage("drops")}>Drops</button>
           <button type="button" className={alertsPage === "clv" ? "active" : ""} onClick={() => setAlertsPage("clv")}>CLV</button>
         </div>
         {alertsPage === "clv" ? <ClvPage /> : <AlertsPage
@@ -549,7 +549,7 @@ export default function App() {
               onPick={(item) => (view === "value"
                 ? setValueLeague((cur) => (item.id == null || cur === String(item.id) ? "all" : String(item.id)))
                 : setCompetition(item.key))}
-              label={view === "value" ? "Value po takmičenjima" : "Takmičenja"}
+              label={view === "value" ? "Value by competition" : "Competitions"}
             />
             <div className="content">
             <div className="filters">
@@ -561,7 +561,7 @@ export default function App() {
                   type="button"
                   className={view === "value" ? "active" : ""}
                   onClick={() => setView("value")}
-                  title={`${valueList.length} ishoda gde je MX > Pinnacle, od toga ${fairValueCount} gde je MX ≥ fer`}
+                  title={`${valueList.length} outcomes where MX > Pinnacle, ${fairValueCount} of them where MX ≥ fair`}
                 >
                   Value <span className="view-count">{fairValueCount}/{valueList.length}</span>
                 </button>
@@ -569,15 +569,15 @@ export default function App() {
                   type="button"
                   className={view === "missing" ? "active" : ""}
                   onClick={() => setView("missing")}
-                  title="Mečevi koje Pinnacle ima, a MerkurXtip nema"
+                  title="Matches Pinnacle has and MerkurXtip does not"
                 >
-                  Nedostaju <span className="view-count">{missingTotal}</span>
+                  Missing <span className="view-count">{missingTotal}</span>
                 </button>
                 <button
                   type="button"
                   className={view === "suspended" ? "active" : ""}
                   onClick={() => setView("suspended")}
-                  title="Mečevi kojima je Pinnacle imao kvotu, a sada je nema"
+                  title="Matches Pinnacle had a price for and no longer has"
                 >
                   Suspended <span className="view-count">{board?.suspended?.length || 0}</span>
                 </button>
@@ -592,7 +592,7 @@ export default function App() {
                     ))}
                   </div>
                   <label className="auto">
-                    Tržište
+                    Market
                     <select value={valueGroup} onChange={(e) => setValueGroup(e.target.value)}>
                       {VALUE_GROUPS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                     </select>
@@ -602,14 +602,14 @@ export default function App() {
               )}
               {view === "compare" && (
                 <label className="auto">
-                  Odstupanje
+                  Difference
                   <select value={edgeFilter} onChange={(e) => setEdgeFilter(e.target.value)}>
-                    <option value="all">svi mečevi</option>
-                    <option value="paired">upareni</option>
-                    <option value="-0.02">najveće ≥ −2%</option>
-                    <option value="0">najveće ≥ 0%</option>
-                    <option value="0.02">najveće ≥ +2%</option>
-                    <option value="missing">nije u ponudi MX</option>
+                    <option value="all">all matches</option>
+                    <option value="paired">paired</option>
+                    <option value="-0.02">largest ≥ −2%</option>
+                    <option value="0">largest ≥ 0%</option>
+                    <option value="0.02">largest ≥ +2%</option>
+                    <option value="missing">not in the MX offer</option>
                   </select>
                 </label>
               )}
@@ -623,19 +623,19 @@ export default function App() {
               {searchBox}
               {view === "pinnacle" ? (
                 <span className="legend">
-                  <span className="price up"><span className="price-odds">▲</span></span> kvota raste
-                  <span className="price down"><span className="price-odds">▼</span></span> kvota pada
-                  <span className="legend-fair">sivo = fer kvota (bez marže)</span>
+                  <span className="price up"><span className="price-odds">▲</span></span> price rising
+                  <span className="price down"><span className="price-odds">▼</span></span> price falling
+                  <span className="legend-fair">grey = fair price (no margin)</span>
                 </span>
               ) : (
                 <span className="legend mc-legend">
-                  <span className="mc-cell mx-fair">MX ≥ fer</span>
+                  <span className="mc-cell mx-fair">MX ≥ fair</span>
                   <span className="mc-cell mx-above">MX &gt; Pinnacle</span>
                   {view === "compare" && (
                     <>
-                      <span className="mc-cell mx-moved" title="Promena pri poslednjem osvežavanju">MX promena</span>
-                      <span className="mc-cell pin-up" title="Promena pri poslednjem osvežavanju">PIN raste</span>
-                      <span className="mc-cell pin-down" title="Promena pri poslednjem osvežavanju">PIN pada</span>
+                      <span className="mc-cell mx-moved" title="Changed at the last refresh">MX changed</span>
+                      <span className="mc-cell pin-up" title="Changed at the last refresh">PIN rising</span>
+                      <span className="mc-cell pin-down" title="Changed at the last refresh">PIN falling</span>
                     </>
                   )}
                 </span>
@@ -645,15 +645,15 @@ export default function App() {
             <main className={`workspace${selectedId ? " with-detail" : ""}`}>
               <section className="board-wrap">
                 {error && <p className="state error" role="alert">{error}</p>}
-                {!board && loading && <p className="state">Učitavam ponudu…</p>}
+                {!board && loading && <p className="state">Loading the odds…</p>}
                 {board && view !== "value" && view !== "suspended" && !filtered.length && (
                   <p className="state">
-                    {view === "missing" ? missingEmpty(missingTotal, competition !== "all", () => setCompetition("all")) : "Nema mečeva za izabrani filter."}
+                    {view === "missing" ? missingEmpty(missingTotal, competition !== "all", () => setCompetition("all")) : "No matches for the selected filter."}
                   </p>
                 )}
                 {view === "suspended" && (board?.suspended?.length
                   ? <SuspendedTable matches={board.suspended} />
-                  : <p className="state">Nijedan meč nije izgubio Pinnacle kvotu od pokretanja servera.</p>)}
+                  : <p className="state">No match has lost its Pinnacle price since the server started.</p>)}
                 {view === "missing" && <OtherOffered leagues={board?.otherOffered} />}
                 {!!filtered.length && view === "missing" && (
                   <MissingTable matches={filtered} competitions={allCompetitions} sport="football" />
@@ -669,7 +669,7 @@ export default function App() {
                   />
                 )}
                 {board && view === "value" && !shownValues.length && (
-                  <p className="state">Nema ishoda za izabrane filtere.</p>
+                  <p className="state">No outcomes for the selected filters.</p>
                 )}
                 {board && view === "value" && !!shownValues.length && (
                   <ValueTable
@@ -721,7 +721,7 @@ export default function App() {
       {drops.toasts.length > 0 && !alertsOpen && !selectedId && !oddsId && (
         <div className="drop-alerts" role="alert">
           <button type="button" className="button drop-clear" onClick={() => drops.dismiss()}>
-            Obriši sve ({drops.toasts.length})
+            Clear all ({drops.toasts.length})
           </button>
           {drops.toasts.slice(0, 3).map((a) => (
             <button
@@ -729,14 +729,14 @@ export default function App() {
               type="button"
               className={`drop-alert${a.mxEv > 0 ? " edge" : ""}`}
               onClick={() => { drops.dismiss(a.id); openAlert(a); }}
-              title="Klik za zatvaranje"
+              title="Click to close"
             >
               <b>▼ {a.match}</b>
               <span>
                 {a.market}{a.line} {a.side}: {fmtOdds(a.from)} → {fmtOdds(a.to)} (−{a.pct.toFixed(1)}%)
                 {a.mx != null
-                  ? ` · Merkur ${fmtOdds(a.mx)}, prednost ${fmtEv(a.mxEv)}`
-                  : a.nvp ? ` · fer ${fmtOdds(a.nvp)}` : ""}
+                  ? ` · Merkur ${fmtOdds(a.mx)}, edge ${fmtEv(a.mxEv)}`
+                  : a.nvp ? ` · fair ${fmtOdds(a.nvp)}` : ""}
               </span>
             </button>
           ))}
@@ -744,7 +744,7 @@ export default function App() {
       )}
 
       <BetslipDrawer onOpenMatch={openAlert} />
-      <footer>Kvote: Pinnacle preko PinnWire · Kvote se mogu promeniti u svakom trenutku.</footer>
+      <footer>Odds: Pinnacle via PinnWire · Odds can change at any time.</footer>
     </div>
     </BetslipProvider>
   );

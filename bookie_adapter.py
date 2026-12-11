@@ -38,7 +38,7 @@ def empty_markets(sport):
     """Return an empty decoded-markets dict in the shape expected by `sport`."""
     factory = _EMPTY_TEMPLATES.get(sport)
     if factory is None:
-        raise ValueError(f"Nepoznat sport za bookie adapter: {sport!r}")
+        raise ValueError(f"Unknown sport for the bookie adapter: {sport!r}")
     return factory()
 
 
@@ -81,7 +81,7 @@ class BookieAdapter:
 
     def match(self, sport, match_id):
         """Fetch fresh single-match data for `match_id`, or raise LookupError if unsupported."""
-        raise LookupError(f"{self.label} nema pojedinačni meč.")
+        raise LookupError(f"{self.label} has no single-match lookup.")
 
     def is_prematch(self, row):
         """True if `row` should still be paired as prematch."""
@@ -126,7 +126,7 @@ def get_adapter(name=None, config_loader=None):
     cls = ADAPTERS.get(key)
     if cls is None:
         available = ", ".join(list_adapters())
-        raise ValueError(f"Nepoznat bookie adapter: {chosen!r}. Dostupni: {available}")
+        raise ValueError(f"Unknown bookie adapter: {chosen!r}. Available: {available}")
     return cls()
 
 
@@ -158,7 +158,7 @@ class MerkurAdapter(BookieAdapter):
             else:
                 path = self._OFFER_PATHS.get(sport)
                 if path is None:
-                    raise ValueError(f"MerkurXtip ne podržava sport: {sport!r}")
+                    raise ValueError(f"MerkurXtip does not support the sport: {sport!r}")
                 self._apis[sport] = mx.MerkurAPI(offer_path=path)
         return self._apis[sport]
 
@@ -210,5 +210,5 @@ class MerkurAdapter(BookieAdapter):
             import handball
 
             return handball.merkur_markets(row, period or "ft")
-        raise ValueError(f"MerkurXtip ne podržava sport: {sport!r}")
+        raise ValueError(f"MerkurXtip does not support the sport: {sport!r}")
 

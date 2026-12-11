@@ -41,7 +41,7 @@ class PinnWireAPI:
                 last_err = e
                 if attempt >= 1:
                     break
-                log.warning("%s: ponovni pokušaj posle greške: %s", path, self._mask(str(e)))
+                log.warning("%s: retrying after an error: %s", path, self._mask(str(e)))
                 time.sleep(1)
                 continue
             self.calls += 1
@@ -49,21 +49,21 @@ class PinnWireAPI:
                 return r.json()
             body = self._body(r)
             if r.status_code == 401:
-                raise PermissionError("PinnWire je odbio API ključ (invalid_key).")
+                raise PermissionError("PinnWire rejected the API key (invalid_key).")
             if r.status_code == 404:
-                raise LookupError("PinnWire nema ovaj događaj (možda je počeo ili uklonjen).")
+                raise LookupError("PinnWire does not have this event (it may have started or been removed).")
             if r.status_code == 429:
                 retry = self._retry_after(r, body)
                 if retry <= MAX_RETRY_WAIT and attempt < 3:
-                    log.warning("%s: HTTP 429, ponovni pokušaj za %.1f s", path, retry)
+                    log.warning("%s: HTTP 429, retrying in %.1f s", path, retry)
                     time.sleep(retry)
                     last_err = "HTTP 429"
                     continue
                 window = body.get("window", "")
                 raise RuntimeError(self._mask(
-                    f"PinnWire limit zahteva je potrošen ({window}); pokušaj ponovo za {int(retry)} s."))
+                    f"PinnWire request limit used up ({window}); try again in {int(retry)} s."))
             if r.status_code >= 500 and attempt < 3:
-                log.warning("%s: HTTP %s, ponovni pokušaj", path, r.status_code)
+                log.warning("%s: HTTP %s, retrying", path, r.status_code)
                 time.sleep(2 ** attempt)
                 last_err = f"HTTP {r.status_code}"
                 continue
@@ -112,7 +112,7 @@ class PinnWireAPI:
         with r:
             if r.status_code in (401, 403):
                 error = self._body(r).get("error") or r.status_code
-                raise PermissionError(f"PinnWire ne dozvoljava drop stream ovom ključu ({error}).")
+                raise PermissionError(f"PinnWire does not allow the drop stream for this key ({error}).")
             if r.status_code != 200:
                 raise RuntimeError(self._mask(f"/odds-drop-prematch -> HTTP {r.status_code}"))
             try:
@@ -134,7 +134,7 @@ class PinnWireAPI:
         data = self.get("/kit/v1/prematch/markets", event_id=event_id)
         events = data.get("events") or [] if isinstance(data, dict) else []
         if not events:
-            raise LookupError("PinnWire nije vratio podatke za ovaj događaj.")
+            raise LookupError("PinnWire returned no data for this event.")
         return events[0]
 
 

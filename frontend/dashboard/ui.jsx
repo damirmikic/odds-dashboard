@@ -8,15 +8,15 @@ export function CompBadge({ competition }) {
 }
 
 const DERIVED_HINT =
-  "Izvedeno: MerkurXtip nema ovu liniju kao dvosmernu igru. Kvota je iz 1X2, dvostruke šanse ili evropskog hendikepa, pa nema marže.";
+  "Derived: MerkurXtip does not offer this line as a two-way market. The price comes from 1X2, double chance or European handicap, so it has no margin.";
 
 export function DerivedTag() {
-  return <i className="derived-tag" title={DERIVED_HINT}>izv.</i>;
+  return <i className="derived-tag" title={DERIVED_HINT}>der.</i>;
 }
 
 export function ModeledTag() {
   return (
-    <i className="derived-tag" title="Pinnacle nema ovu liniju. Fer kvota je procenjena modelom iz Pinnacle lestvice linija.">
+    <i className="derived-tag" title="Pinnacle does not quote this line. The fair price is estimated by a model from Pinnacle's line ladder.">
       model
     </i>
   );
@@ -25,8 +25,8 @@ export function ModeledTag() {
 export function StaleTag({ gap }) {
   const text = `${gap > 0 ? "+" : "−"}${Math.abs(gap)}`;
   return (
-    <i className="stale-tag" title={`Glavna linija MerkurXtip se razlikuje od Pinnacle za ${text}: ponuda kasni.`}>
-      kasni {text}
+    <i className="stale-tag" title={`MerkurXtip main line differs from Pinnacle by ${text}: the offer is lagging.`}>
+      late {text}
     </i>
   );
 }
@@ -34,15 +34,15 @@ export function StaleTag({ gap }) {
 export function Price({ odds, fair, prev, open, compact }) {
   const move = movement(odds, prev);
   const title = [
-    fair ? `Fer: ${fmtOdds(fair)}` : null,
-    prev ? `Prethodna: ${fmtOdds(prev)}` : null,
-    open ? `Otvaranje: ${fmtOdds(open)}` : null,
+    fair ? `Fair: ${fmtOdds(fair)}` : null,
+    prev ? `Previous: ${fmtOdds(prev)}` : null,
+    open ? `Opening: ${fmtOdds(open)}` : null,
   ].filter(Boolean).join(" · ");
   return (
     <span className={`price ${move}`} title={title}>
       <span className="price-odds">
         {fmtOdds(odds)}
-        {move && <i className="arrow" aria-label={move === "up" ? "raste" : "pada"}>{move === "up" ? "▲" : "▼"}</i>}
+        {move && <i className="arrow" aria-label={move === "up" ? "rising" : "falling"}>{move === "up" ? "▲" : "▼"}</i>}
       </span>
       {!compact && <span className="price-fair">{fmtOdds(fair)}</span>}
     </span>
@@ -52,7 +52,7 @@ export function Price({ odds, fair, prev, open, compact }) {
 export function KickoffWarning({ diff }) {
   if (!diff) return null;
   return (
-    <span className="kickoff-warn" title="Vreme početka u MerkurXtip ponudi se razlikuje od Pinnacle-a">
+    <span className="kickoff-warn" title="Kickoff time in the MerkurXtip offer differs from Pinnacle's">
       ⏱ MX {diff > 0 ? "+" : "−"}{Math.abs(diff)} min
     </span>
   );

@@ -2,7 +2,7 @@
 
 A local dashboard of Pinnacle prematch prices from [PinnWire](https://pinnwire.com/docs.html), compared with MerkurXtip odds (or another bookmaker through a [bookie adapter](#other-bookmakers-bookie-adapters)). Sports:
 
-- **Football:** about 370 tracked competitions (top leagues, UEFA, national teams, second and lower divisions, cups, youth and women's competitions), `football_competitions.py`. Every other league PinnWire quotes feeds the "Nedostaju" view.
+- **Football:** about 370 tracked competitions (top leagues, UEFA, national teams, second and lower divisions, cups, youth and women's competitions), `football_competitions.py`. Every other league PinnWire quotes feeds the "Missing" view.
 - **Basketball:** NBA, European and national leagues (about 75), `basketball.py`.
 - **Tennis:** ATP, WTA, Challenger and ITF, every tournament, `tennis.py`.
 - **Ice hockey:** NHL, KHL and European leagues (about 40), `hockey.py`.
@@ -56,7 +56,7 @@ The **MerkurXtip vs Pinnacle** view (default) compares the public MerkurXtip pre
 - **Value, svi sportovi:** the **Value** button in the side menu (next to Alerti, its badge counts MX ≥ fair outcomes) opens one list of the value outcomes of all five sports, sorted by the difference to the fair price. The side menu groups the leagues by sport; the buttons above the table narrow to one sport. Filters: level, market type (winner / 1X2, handicap, total, team or player totals), difference range, top leagues only, modelled basketball lines, day and search. Clicking a row opens that sport's odds modal. Auto refresh on this screen reloads every sport. Open it directly with `/?sport=value`.
 - **Detail panel:** every comparable market for full match and 1st half: 1X2, goal totals, two-way handicap, and home/away team goals. Opening a match fetches fresh odds for that match from MerkurXtip.
 - **Pairing:** same competition, kickoff within 6 hours (`PAIR_WINDOW`), and team-name similarity (prefixes, initials such as PSG, small typos). Add names the rules miss to `ALIASES` in `merkur_client.py`. A ⏱ badge marks matches whose MerkurXtip kickoff differs from Pinnacle.
-- **Sources:** offer list `GET /restapi/custom/offer/sr/sport/S/mob?annex=0` (~7 MB, cached 60 s and refetched on **Osveži**). Single match `GET /restapi/offer/sr/match/<id>`. Odds codes are defined in `/restapi/offer/sr/ttg_lang` (`betPickMap`). Goal totals are sold as ranges: `0-2` = under 2.5, `3+` = over 2.5.
+- **Sources:** offer list `GET /restapi/custom/offer/sr/sport/S/mob?annex=0` (~7 MB, cached 60 s and refetched on **Refresh**). Single match `GET /restapi/offer/sr/match/<id>`. Odds codes are defined in `/restapi/offer/sr/ttg_lang` (`betPickMap`). Goal totals are sold as ranges: `0-2` = under 2.5, `3+` = over 2.5.
 - **Lines:** handicaps and totals (including team totals) use only half-goal lines (x.5), everywhere: board, detail, comparison and value. Quarter (x.25/x.75) and whole lines are dropped, because MerkurXtip does not sell them. The exception is the level handicap **AH 0**, which is compared with MerkurXtip **X vraća ulog** (draw no bet, codes 264/265) and shown as "0 · X vraća ulog". Pinnacle's main line is chosen among the allowed lines (prices closest to even). The rule is `allowed_line()` in `pinnwire_client.py`.
 - **Derived handicaps:** MerkurXtip only sells a two-way handicap on `hd2w` (usually ±1.5) and AH 0, so the other handicap lines are built from other markets (all checked against live prices; see the docstring in `merkur_client.py`):
   - **±0.5, full match and 1st half:** from 1X2 and double chance. AH −0.5 is "1" against "X2", AH +0.5 is "1X" against "2" (1st half: codes 4/399 and 397/6).
@@ -80,7 +80,7 @@ The dashboard is a Progressive Web App. In Chrome or Edge, open http://127.0.0.1
 
 ## Request budget
 
-PinnWire has no league filter, so one request returns all soccer fixtures. The first load takes that full snapshot. **Osveži** sends `since=<last>` and merges only events that changed since the previous response. A full snapshot is taken at least hourly, or on demand with **Pun reload**. **Osveži meč** in the detail panel requests only that event.
+PinnWire has no league filter, so one request returns all soccer fixtures. The first load takes that full snapshot. **Refresh** sends `since=<last>` and merges only events that changed since the previous response. A full snapshot is taken at least hourly, or on demand with **Full reload**. **Refresh match** in the detail panel requests only that event.
 
 The dashboard runs on the **Pro + Drops** plan (10 requests per second, SSE drop stream). Auto-refresh defaults to 5 s (options from 3 s; the next delta request starts after the previous one finishes). On the trial plan (20 requests per minute, 100 per day) set it to 15 minutes or slower; drop alerts need a plan with drops. The top bar shows today's request count.
 
@@ -96,7 +96,7 @@ Opening and previous 1X2 prices are stored in `data/dashboard_history.json`, so 
 
 PinnWire has no historical data, so the dashboard builds its own. The first time an outcome shows a MerkurXtip price at least 2% above Pinnacle's fair price (`MIN_EV` in `clv.py`; modelled basketball lines are skipped), it is stored as a **signal** in `data/clv.sqlite3` (SQLite, git-ignored). Every later board updates that outcome's latest Pinnacle fair and MerkurXtip price until kickoff, and the last one seen is the closing line. **CLV = MerkurXtip price at the signal / closing fair price − 1**; above zero means MerkurXtip offered more than Pinnacle finally thought fair, which is the only check that the value was real without waiting for results.
 
-A background worker (`ClvWorker`) refreshes every sport board every 30 s (10 s while a signalled match starts within 15 minutes) when nobody refreshes in the browser, so closing lines are recorded with the UI closed. A signal counts only if its closing line was seen at most 30 minutes before kickoff; the others are listed as "bez zatvaranja". The page is **Alerti → CLV**: totals, then by sport, market and league, then the last 200 signals. `/api/clv?days=&sport=` serves it.
+A background worker (`ClvWorker`) refreshes every sport board every 30 s (10 s while a signalled match starts within 15 minutes) when nobody refreshes in the browser, so closing lines are recorded with the UI closed. A signal counts only if its closing line was seen at most 30 minutes before kickoff; the others are listed as "bez zatvaranja". The page is **Alerts → CLV**: totals, then by sport, market and league, then the last 200 signals. `/api/clv?days=&sport=` serves it.
 
 ## Line movement
 
@@ -118,7 +118,7 @@ To add a bookmaker, copy `bookie_example.py`, subclass `BookieAdapter`, give it 
 
 - `offer(sport)`: the prematch offer as rows with `id`, `home`, `away`, `kickOffTime` (UTC ms) and `live`; optionally `leagueId` / `leagueShort`, `matchCode` (football) and `sport` (`HB` / `V` for the handball board). Sports are `football`, `basketball`, `tennis`, `hockey`, `mma`, `handball`.
 - `decode_markets(sport, row, period=None)`: the row's prices in the shape `empty_markets(sport)` returns.
-- `comp_id(sport, row)`: the PinnWire `league_id` of a row, for the sports that pair by competition (football, basketball, hockey); `None` leaves it to the untracked "Nedostaju" pairing.
+- `comp_id(sport, row)`: the PinnWire `league_id` of a row, for the sports that pair by competition (football, basketball, hockey); `None` leaves it to the untracked "Missing" pairing.
 - optionally `match(sport, id)` (fresh single match for the odds modals; the default raises `LookupError`) and `is_prematch(row)`.
 
 UI labels still say MerkurXtip / MX whichever adapter is active.
@@ -128,7 +128,7 @@ UI labels still say MerkurXtip / MX whichever adapter is active.
 | File | Purpose |
 |---|---|
 | `pinnwire_dashboard.py` | Local server on port 8070 and the football board: competition filter, delta merge, opening prices, `/api/*` routes for every sport, drop feed, CLV worker, static files |
-| `common.py` | What every sport shares: snapshot state (fetching, delta merging), compare rows, value items, "Nedostaju" pairing, time helpers |
+| `common.py` | What every sport shares: snapshot state (fetching, delta merging), compare rows, value items, "Missing" pairing, time helpers |
 | `bookie_adapter.py` | `BookieAdapter` interface, adapter registry and the default `MerkurAdapter` |
 | `bookie_example.py` | Starter template for a new bookie adapter (also used by the tests) |
 | `merkur_client.py` | MerkurXtip offer client, football odds-code decoding and event pairing |
@@ -157,7 +157,7 @@ Pick the basketball icon at the top of the side menu (or open `/?sport=basketbal
 - Compared markets: full game with overtime (winner, handicap, total points, home/away team totals), 1st half (winner with the draw refunded, handicap, totals) and the 1st quarter, which PinnWire only quotes close to the start, so it appears in the odds modal once Pinnacle prices it. Only half-point lines (x.5) are used; whole-number lines are dropped because a push refunds the stake.
 - **Modelled lines:** MerkurXtip lines Pinnacle does not quote are priced from a normal model fitted to Pinnacle's ladder of the same market (`model_probability`; up to 4 points from the nearest Pinnacle line on handicaps, 5 on totals, scaled down for the half and the quarter). They are tagged in the odds modal, carry no Pinnacle limit, never become CLV signals and are hidden from the all-sports Value list unless **modelirano** is ticked.
 - **Merkur kasni:** when MerkurXtip's main handicap or total is 2 points or more from Pinnacle's (`STALE_GAP`, `stale_gaps`), the board shows a tag with the gap: the MerkurXtip offer has not followed the market.
-- Competitions are the `COMPETITIONS` list in `basketball.py`: PinnWire `league_id` plus the MerkurXtip `leagueId` (basketball `leagueShort` values are not unique, so the numeric id is used). Add an entry to track another league. The other PinnWire leagues are paired against the whole MerkurXtip offer by names and kickoff (like football): their matches MerkurXtip does not offer show under "Nedostaju", and leagues MerkurXtip does offer are listed there with their PinnWire `league_id` and MerkurXtip `leagueId`, ready to be added.
+- Competitions are the `COMPETITIONS` list in `basketball.py`: PinnWire `league_id` plus the MerkurXtip `leagueId` (basketball `leagueShort` values are not unique, so the numeric id is used). Add an entry to track another league. The other PinnWire leagues are paired against the whole MerkurXtip offer by names and kickoff (like football): their matches MerkurXtip does not offer show under "Missing", and leagues MerkurXtip does offer are listed there with their PinnWire `league_id` and MerkurXtip `leagueId`, ready to be added.
 - MerkurXtip codes: winner `50291/50293`; handicap, total and team-total lines come in numbered sets (`handicapOvertime`, `handicapOvertime2` … in `params`) with the codes listed in `basketball.py`. The board shows the shared line closest to Pinnacle's main line; click a row for every compared line.
 
 
@@ -175,7 +175,7 @@ Pick the tennis icon (or open `/?sport=tennis`). The board is built in `tennis.p
 
 Pick the hockey icon (or open `/?sport=hockey`). The board is built in `hockey.py` and reuses the basketball state and pane; the MerkurXtip feed is the same URL with the sport letter `H` (`/restapi/custom/offer/sr/sport/H/mob`).
 
-- PinnWire sport 4, one request per refresh like basketball. Periods: 0 is the whole game with overtime and shootout (two-way winner), 6 is regulation time (60 minutes: three-way winner, handicap, totals, team totals) and 1, 2, 3 are the thirds (two-way winner that refunds a drawn third, handicap, totals). Only the leagues in `COMPETITIONS` are compared; the rest feed "Nedostaju" as in basketball.
+- PinnWire sport 4, one request per refresh like basketball. Periods: 0 is the whole game with overtime and shootout (two-way winner), 6 is regulation time (60 minutes: three-way winner, handicap, totals, team totals) and 1, 2, 3 are the thirds (two-way winner that refunds a drawn third, handicap, totals). Only the leagues in `COMPETITIONS` are compared; the rest feed "Missing" as in basketball.
 - The board winner is the game winner with overtime (MerkurXtip "P1" / "P2"); the handicap and total columns are the 60 minutes. The odds modal's "Ceo meč" tab adds the 60-minute 1X2 and team goals; the period tabs compare the winner without the draw ("W1"/"W2"), handicap and totals of a third. Lines are matched exactly, half-point lines only, no model. The level handicap (AH 0, MerkurXtip "X vraća ulog") is not compared: Pinnacle's two-way price is the moneyline with overtime, which is compared with the MerkurXtip winner with overtime and shootout.
 - MerkurXtip codes are listed in `hockey.py` (`MX_PERIOD`); the line params are `hd2w`, `overUnder`…`overUnder4`, `homeOverUnder`/`awayOverUnder` and `handicap…Period`/`overUnder…Period` for the thirds.
 - Pairing is by competition, kickoff (3 h) and team names. MerkurXtip's short names that the token rules cannot pair ("Zurich" for ZSC Lions) go in `hockey.ALIASES`, which applies to hockey only.
@@ -198,6 +198,6 @@ Pick the "Rukomet i odbojka" icon (or open `/?sport=handball`). One board for tw
 - Volleyball: the match winner only (`1` / `3`). MerkurXtip sells point handicaps and totals, Pinnacle set lines; their numbers collide (2.5 sets, 2.5 points), so they are not compared.
 - The competitions are the PinnWire leagues ("Serbia - Superliga", badge colour per sport), not mapped to MerkurXtip leagues. Matches pair by team names and kickoff within 3 hours; a women's side pairs only with a women's side (a `W` marker is added from a "Women" league name).
 
-## Football "Nedostaju" and the full feed
+## Football "Missing" and the full feed
 
-The football request already returns every league PinnWire quotes (about 1300 matches), so the "Nedostaju" view uses all of it at no extra request cost. Matches of leagues that are not in `COMPETITIONS` (`otherMissing` and `otherCompetitions` in `/api/board`) are paired against the whole MerkurXtip offer by team names and kickoff only (3 h window, name score 0.75, a women's/youth/reserve side never pairs with the senior side); the ones left unpaired are listed under their league, grouped by country in the side menu. Matches of those leagues that MerkurXtip does offer are not shown anywhere. They are never compared, only listed, and the result is cached until the offer or the event set changes because the pairing without a league check takes a couple of seconds.
+The football request already returns every league PinnWire quotes (about 1300 matches), so the "Missing" view uses all of it at no extra request cost. Matches of leagues that are not in `COMPETITIONS` (`otherMissing` and `otherCompetitions` in `/api/board`) are paired against the whole MerkurXtip offer by team names and kickoff only (3 h window, name score 0.75, a women's/youth/reserve side never pairs with the senior side); the ones left unpaired are listed under their league, grouped by country in the side menu. Matches of those leagues that MerkurXtip does offer are not shown anywhere. They are never compared, only listed, and the result is cached until the offer or the event set changes because the pairing without a league check takes a couple of seconds.

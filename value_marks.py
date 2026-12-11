@@ -65,9 +65,9 @@ class MarkStore:
         now = int(now or time.time())
         mkey, sport = body.get("key"), body.get("sport")
         if not isinstance(mkey, str) or not mkey or len(mkey) > MAX_KEY:
-            raise ValueError("Neispravan ključ oznake.")
+            raise ValueError("Invalid mark key.")
         if sport not in sports:
-            raise ValueError("Nepoznat sport.")
+            raise ValueError("Unknown sport.")
         status = body.get("status") or ""
         note = str(body.get("note") or "").strip()[:MAX_NOTE]
         merkur = body.get("merkur")
@@ -75,15 +75,15 @@ class MarkStore:
             try:
                 merkur = float(merkur)
             except (TypeError, ValueError):
-                raise ValueError("Neispravna kvota.") from None
+                raise ValueError("Invalid odds.") from None
         with self.lock, self.db:
             if not status:
                 self.db.execute("DELETE FROM marks WHERE mkey = ?", (mkey,))
                 return None
             if status not in STATUSES:
-                raise ValueError("Nepoznat status oznake.")
+                raise ValueError("Unknown mark status.")
             if status == "custom" and not note:
-                raise ValueError("Upiši napomenu.")
+                raise ValueError("Enter a note.")
             self.db.execute(
                 "INSERT OR REPLACE INTO marks (mkey, sport, status, note, merkur, user, at, starts) "
                 "VALUES (?,?,?,?,?,?,?,?)",

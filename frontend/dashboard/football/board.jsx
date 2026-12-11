@@ -17,7 +17,7 @@ function OpenDelta({ match }) {
   if (Math.abs(top.pct) < 0.005) return <span className="muted">0%</span>;
   const shortening = top.pct < 0;
   return (
-    <span className={`delta ${shortening ? "short" : "drift"}`} title="Najveća promena kvote 1 ili 2 od otvaranja">
+    <span className={`delta ${shortening ? "short" : "drift"}`} title="Largest change of the 1 or 2 price since opening">
       {top.side === "home" ? "1" : "2"} {shortening ? "▼" : "▲"} {Math.abs(top.pct * 100).toFixed(1)}%
     </span>
   );
@@ -67,26 +67,26 @@ export function BoardTable({ groups, competitions, selectedId, fetchedAt, onSele
         <thead>
           <tr className="board-head-groups">
             <th colSpan={2} />
-            <th colSpan={3}>1X2 <small>kvota / fer</small></th>
+            <th colSpan={3}>1X2 <small>price / fair</small></th>
             <th />
-            <th colSpan={3}>Azijski hendikep</th>
-            <th colSpan={3}>Golovi</th>
+            <th colSpan={3}>Asian handicap</th>
+            <th colSpan={3}>Goals</th>
             <th />
           </tr>
           <tr>
-            <th className="col-time">Vreme</th>
-            <th className="col-match">Meč</th>
+            <th className="col-time">Time</th>
+            <th className="col-match">Match</th>
             <th className="col-price">1</th>
             <th className="col-price">X</th>
             <th className="col-price">2</th>
-            <th className="col-margin">Marža</th>
-            <th className="col-line">Linija</th>
-            <th className="col-price">Dom.</th>
-            <th className="col-price">Gost</th>
-            <th className="col-line">Linija</th>
-            <th className="col-price">Više</th>
-            <th className="col-price">Manje</th>
-            <th className="col-delta">Od otv.</th>
+            <th className="col-margin">Margin</th>
+            <th className="col-line">Line</th>
+            <th className="col-price">Home</th>
+            <th className="col-price">Away</th>
+            <th className="col-line">Line</th>
+            <th className="col-price">Over</th>
+            <th className="col-price">Under</th>
+            <th className="col-delta">Since open</th>
           </tr>
         </thead>
         {groups.map((group) => (
@@ -158,7 +158,7 @@ function CompareRow({ match, selected, onSelect, onOdds, pinStamp, mxStamp }) {
           {fmtKickoffShort(kickoff)}
           {x && <KickoffWarning diff={x.kickoffDiff} />}
         </div>
-        {limit && <div className="mc-limit" title="Pinnacle limit glavne linije (hendikep, inače golovi)">{limit}</div>}
+        {limit && <div className="mc-limit" title="Pinnacle limit of the main line (handicap, otherwise goals)">{limit}</div>}
         <div className="mc-teams">
           <b>{match.home}</b> <span>vs</span> <b>{match.away}</b>
         </div>
@@ -181,7 +181,7 @@ function CompareRow({ match, selected, onSelect, onOdds, pinStamp, mxStamp }) {
         >
           <span
             className={`mc-cell ${pinnacleClass(match.ml?.[side]?.odds, pinPrev?.[side])}`}
-            title={match.prev?.[side] ? `Prethodna: ${fmtOdds(match.prev[side])}` : undefined}
+            title={match.prev?.[side] ? `Previous: ${fmtOdds(match.prev[side])}` : undefined}
           >
             {fmt2(match.ml?.[side]?.odds)}
           </span>
@@ -203,7 +203,7 @@ function CompareRow({ match, selected, onSelect, onOdds, pinStamp, mxStamp }) {
                 {fmt2(odds)}
               </span>
             ) : (
-              <span className="muted" title={x ? "MerkurXtip nema 1X2" : "Nije u ponudi MerkurXtip"}>—</span>
+              <span className="muted" title={x ? "MerkurXtip has no 1X2" : "Not in the MerkurXtip offer"}>—</span>
             )}
           </td>
         );
@@ -213,7 +213,7 @@ function CompareRow({ match, selected, onSelect, onOdds, pinStamp, mxStamp }) {
   );
 }
 
-const OU = [["over", "V"], ["under", "M"]];
+const OU = [["over", "O"], ["under", "U"]];
 
 function GoalCells({ match, goals, pinStamp, mxStamp, onClick }) {
   const slip = useBetslip();
@@ -235,7 +235,7 @@ function GoalCells({ match, goals, pinStamp, mxStamp, onClick }) {
         group: "Ukupno golova",
         line: goals.line,
         outcomeKey: side,
-        label: side === "over" ? "Više" : "Manje",
+        label: side === "over" ? "Over" : "Under",
         pinnacle: goals.pinnacle?.[side] ?? null,
         fair: goals.fair?.[side] ?? null,
         merkur: goals.merkur?.[side] ?? null,
@@ -248,7 +248,7 @@ function GoalCells({ match, goals, pinStamp, mxStamp, onClick }) {
   const goalPicked = (side) => !!slip?.has(betId("football", match.id, "ft", "Ukupno golova", goals.line, side));
   return (
     <>
-      <td className="mc-line mc-group-strong" title={goals.merkur ? "Linija koju imaju obe kuće, najbliža Pinnacle glavnoj" : "Pinnacle glavna linija"}>
+      <td className="mc-line mc-group-strong" title={goals.merkur ? "Line both books offer, closest to Pinnacle's main line" : "Pinnacle main line"}>
         {goals.line}
       </td>
       {OU.map(([side], i) => (
@@ -268,7 +268,7 @@ function GoalCells({ match, goals, pinStamp, mxStamp, onClick }) {
         >
           <span
             className={`mc-cell ${pinnacleClass(goals.pinnacle[side], pinPrev?.[side])}`}
-            title={pinPrev?.[side] ? `Prethodna: ${fmtOdds(pinPrev[side])}` : undefined}
+            title={pinPrev?.[side] ? `Previous: ${fmtOdds(pinPrev[side])}` : undefined}
           >
             {fmt2(goals.pinnacle[side])}
           </span>
@@ -290,7 +290,7 @@ function GoalCells({ match, goals, pinStamp, mxStamp, onClick }) {
                 {fmt2(odds)}
               </span>
             ) : (
-              <span className="muted" title="MerkurXtip nema ovu liniju">—</span>
+              <span className="muted" title="MerkurXtip does not offer this line">—</span>
             )}
           </td>
         );
@@ -305,11 +305,11 @@ export function CompareTable({ matches, selectedId, onSelect, onOdds, pinStamp, 
       <table className="mc-board">
         <thead>
           <tr>
-            <th rowSpan={2} className="mc-match">Meč</th>
+            <th rowSpan={2} className="mc-match">Match</th>
             <th colSpan={3} className="mc-group">Pinnacle no-vig</th>
             <th colSpan={3} className="mc-group">Pinnacle</th>
             <th colSpan={3} className="mc-group">MerkurXtip</th>
-            <th className="mc-line mc-group-strong">Golovi</th>
+            <th className="mc-line mc-group-strong">Goals</th>
             <th colSpan={2} className="mc-group">No-vig</th>
             <th colSpan={2} className="mc-group">Pinnacle</th>
             <th colSpan={2} className="mc-group">MerkurXtip</th>
@@ -320,10 +320,10 @@ export function CompareTable({ matches, selectedId, onSelect, onOdds, pinStamp, 
                 <th key={`${group}${side}`} className={i === 0 ? "mc-group" : ""}>{label}</th>
               )),
             )}
-            <th className="mc-line mc-group-strong">linija</th>
+            <th className="mc-line mc-group-strong">line</th>
             {["gf", "gp", "gm"].map((group) =>
               OU.map(([side, label], i) => (
-                <th key={`${group}${side}`} className={i === 0 ? "mc-group" : ""} title={side === "over" ? "Više" : "Manje"}>
+                <th key={`${group}${side}`} className={i === 0 ? "mc-group" : ""} title={side === "over" ? "Over" : "Under"}>
                   {label}
                 </th>
               )),

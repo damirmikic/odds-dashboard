@@ -5,12 +5,12 @@ import { evClass, fmtEv } from "./format.js";
 import { CompBadge } from "./ui.jsx";
 
 export const SPORTS = [
-  { key: "football", label: "Fudbal", live: true },
-  { key: "basketball", label: "Košarka", live: true },
-  { key: "tennis", label: "Tenis", live: true },
-  { key: "hockey", label: "Hokej", live: true },
+  { key: "football", label: "Football", live: true },
+  { key: "basketball", label: "Basketball", live: true },
+  { key: "tennis", label: "Tennis", live: true },
+  { key: "hockey", label: "Hockey", live: true },
   { key: "mma", label: "MMA", live: true },
-  { key: "handball", label: "Rukomet i odbojka", live: true },
+  { key: "handball", label: "Handball & volleyball", live: true },
 ];
 
 // Line icons (24px grid, currentColor); the `sport-*` classes drive the hover animations in dashboard.css.
@@ -75,9 +75,9 @@ export function SportIcon({ sport }) {
 }
 
 const FAVORITES_KEY = "pb.favoriteLeagues";
-const byName = (a, b) => a.localeCompare(b, "sr", { sensitivity: "base" });
+const byName = (a, b) => a.localeCompare(b, "en", { sensitivity: "base" });
 
-// Countries and their leagues alphabetically; starred leagues (per sport, kept in this browser) move to "Omiljene".
+// Countries and their leagues alphabetically; starred leagues (per sport, kept in this browser) move to "Favorites".
 function sortedGroups(groups, favorites) {
   const visible = groups.map((group) => group.items.filter((item) => item.count !== 0 || item.active)).flat();
   const starred = visible.filter((item) => favorites.has(item.key));
@@ -89,7 +89,7 @@ function sortedGroups(groups, favorites) {
     }))
     .filter((group) => group.items.length)
     .sort((a, b) => byName(a.title, b.title));
-  const favoriteGroup = { title: "Omiljene", items: starred.sort((a, b) => byName(a.comp.name, b.comp.name)) };
+  const favoriteGroup = { title: "Favorites", items: starred.sort((a, b) => byName(a.comp.name, b.comp.name)) };
   return starred.length ? [favoriteGroup, ...rest] : rest;
 }
 
@@ -118,7 +118,7 @@ export function SideMenu({ sport, onSport, sportCounts, searching, groups, all, 
             className={`sport-btn${sport === item.key ? " active" : ""}`}
             disabled={!item.live}
             onClick={() => onSport(item.key)}
-            title={item.live ? (searching ? `${item.label}: ${sportCounts?.[item.key] ?? 0} pogodaka pretrage` : item.label) : `${item.label} — uskoro`}
+            title={item.live ? (searching ? `${item.label}: ${sportCounts?.[item.key] ?? 0} search hits` : item.label) : `${item.label}: coming soon`}
           >
             {sportCounts?.[item.key] != null && (
               <b className={`sport-count${searching ? " hits" : ""}`}>{sportCounts[item.key]}</b>
@@ -134,7 +134,7 @@ export function SideMenu({ sport, onSport, sportCounts, searching, groups, all, 
             aria-selected={valueTab.active}
             className={`sport-btn${valueTab.active ? " active" : ""}`}
             onClick={valueTab.onOpen}
-            title={`Value iz svih sportova: ${valueTab.count} ishoda gde je MX ≥ fer`}
+            title={`Value from every sport: ${valueTab.count} outcomes where MX ≥ fair`}
           >
             {valueTab.count > 0 && <b className="sport-count">{valueTab.count}</b>}
             <SportIcon sport="value" />
@@ -148,11 +148,11 @@ export function SideMenu({ sport, onSport, sportCounts, searching, groups, all, 
             aria-selected={alerts.active}
             className={`sport-btn${alerts.active ? " active" : ""}`}
             onClick={alerts.onOpen}
-            title="Padovi Pinnacle kvota"
+            title="Pinnacle price drops"
           >
             {alerts.count > 0 && <b className="sport-count">{alerts.count}</b>}
             <SportIcon sport="alerts" />
-            <span>Alerti</span>
+            <span>Alerts</span>
           </button>
         )}
       </div>
@@ -161,7 +161,7 @@ export function SideMenu({ sport, onSport, sportCounts, searching, groups, all, 
           <b>{all.label}</b> <span>{all.count}</span>
         </button>
         {sortedGroups(groups || [], favorites).map((group) => (
-          <div className={`side-group${group.title === "Omiljene" ? " favorites" : ""}`} key={group.title}>
+          <div className={`side-group${group.title === "Favorites" ? " favorites" : ""}`} key={group.title}>
             <h3>{group.title}</h3>
             {group.items.map((item) => {
               const starred = favorites.has(item.key);
@@ -182,8 +182,8 @@ export function SideMenu({ sport, onSport, sportCounts, searching, groups, all, 
                     type="button"
                     className={`side-star${starred ? " on" : ""}`}
                     aria-pressed={starred}
-                    aria-label={starred ? `Ukloni ${item.comp.name} iz omiljenih` : `Dodaj ${item.comp.name} u omiljene`}
-                    title={starred ? "Ukloni iz omiljenih" : "Dodaj u omiljene"}
+                    aria-label={starred ? `Remove ${item.comp.name} from favorites` : `Add ${item.comp.name} to favorites`}
+                    title={starred ? "Remove from favorites" : "Add to favorites"}
                     onClick={() => toggleFavorite(item.key)}
                   >
                     {starred ? "★" : "☆"}
@@ -213,7 +213,7 @@ export function buildMenuGroups({ competitions, valueSummary, activeKey, activeL
       extraClass: row ? evClass(row.best) : "",
       disabled: valueSummary ? !row : !c.count,
       active: valueSummary ? activeLeague === String(c.id) : activeKey === c.key,
-      title: row ? `${row.count} ishoda na ${row.matches.size} mečeva, najveća razlika vs fer ${fmtEv(row.best)}` : undefined,
+      title: row ? `${row.count} outcomes in ${row.matches.size} matches, largest diff vs fair ${fmtEv(row.best)}` : undefined,
     });
   }
   return [...map.values()];

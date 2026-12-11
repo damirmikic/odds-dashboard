@@ -52,7 +52,7 @@ export function Sparkline({ points, active, onToggle }) {
   if (!points) return <span className="spark-none">—</span>;
   const first = points[0];
   if (points.length < 2) {
-    return <span className="spark-none" title={`Bez promene od ${fmtWhen(new Date(first[0] * 1000))}`}>—</span>;
+    return <span className="spark-none" title={`No change since ${fmtWhen(new Date(first[0] * 1000))}`}>—</span>;
   }
   const last = points[points.length - 1];
   const end = Math.max(Date.now() / 1000, last[0]);
@@ -64,7 +64,7 @@ export function Sparkline({ points, active, onToggle }) {
       onClick={onToggle}
       aria-expanded={active}
       title={`PIN ${fmtOdds(first[1])} → ${fmtOdds(last[1])} · MX ${fmt2(first[2])} → ${fmt2(last[2])} · `
-        + `${points.length - 1} promena od ${fmtWhen(new Date(first[0] * 1000))}. Klik za grafikon.`}
+        + `${points.length - 1} changes since ${fmtWhen(new Date(first[0] * 1000))}. Click for the chart.`}
     >
       <svg viewBox="0 0 64 20" width="64" height="20" aria-hidden="true">
         <path className="spark-pin" d={stepPath(points, 1, scales, end)} />
@@ -116,13 +116,13 @@ export function PriceChart({ points, label }) {
         <span className="legend">
           <span><i className="lg-pin" />Pinnacle</span>
           <span><i className="lg-mx" />MerkurXtip</span>
-          <span><i className="lg-fair" />Pinnacle fer</span>
+          <span><i className="lg-fair" />Pinnacle fair</span>
         </span>
       </figcaption>
       <svg
         viewBox={`0 0 ${width} ${CHART_H}`}
         role="img"
-        aria-label={`Kretanje kvota: ${label}`}
+        aria-label={`Price movement: ${label}`}
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
@@ -133,7 +133,7 @@ export function PriceChart({ points, label }) {
           </g>
         ))}
         <text className="axis" x={CHART_PAD.left} y={CHART_H - 5}>{fmtWhen(new Date(t0 * 1000))}</text>
-        <text className="axis" x={width - CHART_PAD.right} y={CHART_H - 5} textAnchor="end">sada</text>
+        <text className="axis" x={width - CHART_PAD.right} y={CHART_H - 5} textAnchor="end">now</text>
         <path className="line-fair" d={stepPath(points, 3, scales, end)} />
         <path className="line-pin" d={stepPath(points, 1, scales, end)} />
         <path className="line-mx" d={stepPath(points, 2, scales, end)} />
@@ -152,7 +152,7 @@ export function PriceChart({ points, label }) {
           <span>{fmtWhen(new Date(at[0] * 1000))}</span>
           <i style={{ background: "var(--pin-line)" }} />PIN <b>{fmtOdds(at[1])}</b>
           <i style={{ background: "var(--mx-line)" }} />MX <b>{fmt2(at[2])}</b>
-          <span> · fer {fmtOdds(at[3])}</span>
+          <span> · fair {fmtOdds(at[3])}</span>
         </div>
       )}
     </figure>
@@ -161,7 +161,7 @@ export function PriceChart({ points, label }) {
 
 // Value list: when each book last moved this price (board refreshes, so at most one refresh late).
 export function ChangeTimes({ value }) {
-  const seen = value.seenAt ? `Prati se od ${fmtWhen(new Date(value.seenAt))}` : "Istorija kvota nije dostupna";
+  const seen = value.seenAt ? `Tracked since ${fmtWhen(new Date(value.seenAt))}` : "Price history not available";
   return (
     <div title={seen}>
       {[["MX", value.mxChangedAt], ["PIN", value.pinChangedAt]].map(([book, at]) => (

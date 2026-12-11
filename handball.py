@@ -30,7 +30,7 @@ MIN_PAIR_SCORE = common.OTHER_MIN_SCORE
 PAIR_WINDOW = common.OTHER_WINDOW
 
 # (key, label, PinnWire period number)
-PERIODS = [("ft", "Ceo meč", 0), ("h1", "1. poluvreme", 1)]
+PERIODS = [("ft", "Full match", 0), ("h1", "1st half", 1)]
 NUMBERS = {key: number for key, _, number in PERIODS}
 
 # Each set is (line param, home/over code, away/under code); the param holds the home-side line.
@@ -54,23 +54,13 @@ GROUPS = [
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
     ("x12", "1X2", (("home", "1"), ("draw", "X"), ("away", "2"))),
     ("spreads", "Hendikep", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno golova", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno golova", (("over", "Over"), ("under", "Under"))),
 ]
 EMPTY = {"ml": None, "x12": None, "spreads": {}, "totals": {}}
 
 BADGES = {HANDBALL: "handball", VOLLEYBALL: "volleyball"}  # badge class of a league
 # PinnWire country -> the name the side menu groups by (the others keep PinnWire's)
-COUNTRIES = {
-    "Serbia": "Srbija", "France": "Francuska", "Germany": "Nemačka", "Spain": "Španija", "Croatia": "Hrvatska",
-    "Slovenia": "Slovenija", "Hungary": "Mađarska", "Romania": "Rumunija", "Poland": "Poljska", "Denmark": "Danska",
-    "Sweden": "Švedska", "Norway": "Norveška", "Macedonia": "Severna Makedonija", "North Macedonia": "Severna Makedonija",
-    "Bosnia and Herzegovina": "Bosna i Hercegovina", "Montenegro": "Crna Gora", "Greece": "Grčka",
-    "Czech Republic": "Češka", "Slovakia": "Slovačka", "Switzerland": "Švajcarska", "Austria": "Austrija",
-    "Portugal": "Portugal", "Italy": "Italija", "Russia": "Rusija", "Turkey": "Turska", "Europe": "Evropa",
-    "International": "Međunarodno", "Brazil": "Brazil", "Argentina": "Argentina", "Iceland": "Island",
-    "Netherlands": "Holandija", "Belgium": "Belgija", "Finland": "Finska", "Lithuania": "Litvanija",
-    "Ukraine": "Ukrajina", "Belarus": "Belorusija", "Bulgaria": "Bugarska", "Egypt": "Egipat", "Qatar": "Katar",
-}
+COUNTRIES = {"Macedonia": "North Macedonia"}
 
 
 # badge codes where the first three letters of the PinnWire country mislead
@@ -166,7 +156,7 @@ def compare(pin, merkur, period="ft", limits=None):
 
 
 PERIOD_LABELS = {key: label for key, label, _ in PERIODS}
-PREFIXES = {"ft": "", "h1": "1.pol "}
+PREFIXES = {"ft": "", "h1": "1H "}
 
 
 # ------------------------------------------------------------------------- pairing

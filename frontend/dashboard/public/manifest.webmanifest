@@ -1,8 +1,8 @@
 {
   "name": "Xtip Monitor",
   "short_name": "Xtip Monitor",
-  "description": "Pinnacle i MerkurXtip kvote za top 5 liga i UEFA takmičenja: fer kvote, poređenje i value.",
-  "lang": "sr",
+  "description": "Pinnacle and MerkurXtip odds compared: fair prices, comparison and value.",
+  "lang": "en",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -22,13 +22,13 @@
     {
       "name": "Value",
       "short_name": "Value",
-      "description": "Ishodi gde je MerkurXtip iznad Pinnacle fer kvote",
+      "description": "Outcomes where MerkurXtip is above the Pinnacle fair price",
       "url": "/?view=value",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "MerkurXtip vs Pinnacle",
-      "short_name": "Poređenje",
+      "short_name": "Compare",
       "url": "/?view=compare",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
