@@ -1,4 +1,4 @@
-// "Nedostaju" view: Pinnacle matches MerkurXtip does not offer.
+// "Missing" view: Pinnacle matches MerkurXtip does not offer.
 import { useEffect, useMemo, useState } from "react";
 import { readStored, writeStored } from "./api.js";
 import { fmt2, fmtKickoffShort, fmtLine } from "./format.js";
@@ -7,11 +7,11 @@ import { SPORT_VIEWS } from "./sportViews.js";
 
 // Empty "missing" view: say whether nothing is missing at all or only under the current filters.
 export function missingEmpty(total, filtered, showAll) {
-  if (!total) return "Svi mečevi su u ponudi MerkurXtip.";
+  if (!total) return "Every match is in the MerkurXtip offer.";
   return (
     <>
-      Nema nedostajućih mečeva za izabrane filtere (liga, dan, pretraga). Ukupno nedostaje {total}.{" "}
-      {filtered && <button type="button" className="button small" onClick={showAll}>Sve lige</button>}
+      No missing matches for the selected filters (league, day, search). {total} missing in total.{" "}
+      {filtered && <button type="button" className="button small" onClick={showAll}>All leagues</button>}
     </>
   );
 }
@@ -21,11 +21,11 @@ export function OtherOffered({ leagues }) {
   if (!leagues?.length) return null;
   return (
     <details className="other-offered">
-      <summary>U ponudi MerkurXtip, a ne pratimo ({leagues.length} liga)</summary>
+      <summary>In the MerkurXtip offer but not tracked ({leagues.length} leagues)</summary>
       <ul>
         {leagues.map((o) => (
           <li key={o.leagueId}>
-            <b>{o.leagueName}</b> · {o.count} {o.count === 1 ? "meč" : "mečeva"}
+            <b>{o.leagueName}</b> · {o.count} {o.count === 1 ? "match" : "matches"}
             <small> · PinnWire {o.leagueId} · MerkurXtip {o.mxLeague} ({o.mxLeagueId})</small>
           </li>
         ))}
@@ -53,18 +53,18 @@ export function MissingTable({ matches: unsorted, competitions, sport }) {
     <>
     <div className="missing-sort">
       Sortiraj:{" "}
-      <button type="button" className={`button small${sortBy === "time" ? " primary" : " ghost"}`} onClick={() => setSortBy("time")}>Vreme početka</button>{" "}
-      <button type="button" className={`button small${sortBy === "league" ? " primary" : " ghost"}`} onClick={() => setSortBy("league")}>Turnir</button>
+      <button type="button" className={`button small${sortBy === "time" ? " primary" : " ghost"}`} onClick={() => setSortBy("time")}>Kickoff time</button>{" "}
+      <button type="button" className={`button small${sortBy === "league" ? " primary" : " ghost"}`} onClick={() => setSortBy("league")}>Tournament</button>
     </div>
     <div className="board-scroll mc-wrap">
       <table className="mc-board missing-board">
         <thead>
           <tr>
-            <th className="mc-match">Meč</th>
-            <th colSpan={sides.length} className="mc-group">Pinnacle {football ? "1X2" : "pobednik"}</th>
-            <th colSpan={3} className="mc-group-strong">{SPORT_VIEWS[sport]?.spreadTitle || "Hendikep"}</th>
-            <th colSpan={3} className="mc-group-strong">{SPORT_VIEWS[sport]?.totalTitle || "Golovi"}</th>
-            <th className="mc-group">Najbliže u ponudi MerkurXtip</th>
+            <th className="mc-match">Match</th>
+            <th colSpan={sides.length} className="mc-group">Pinnacle {football ? "1X2" : "winner"}</th>
+            <th colSpan={3} className="mc-group-strong">{SPORT_VIEWS[sport]?.spreadTitle || "Handicap"}</th>
+            <th colSpan={3} className="mc-group-strong">{SPORT_VIEWS[sport]?.totalTitle || "Goals"}</th>
+            <th className="mc-group">Closest in the MerkurXtip offer</th>
           </tr>
         </thead>
         <tbody>
@@ -97,13 +97,13 @@ export function MissingTable({ matches: unsorted, competitions, sport }) {
                 ) : <td className="mc-group-strong muted" colSpan={3}>—</td>}
                 <td className="mc-group missing-hint">
                   {match.hint ? (
-                    <span title="Najbolje poklapanje među neuparenim mečevima iste lige. Verovatno isti meč pod drugim imenima: dodaj alias u merkur_client.py.">
+                    <span title="Best match among the unpaired matches of the same league. Probably the same match under other names: add an alias in merkur_client.py.">
                       {match.hint.home} – {match.hint.away}
-                      <small> sličnost {Math.round(match.hint.score * 100)}%
+                      <small> similarity {Math.round(match.hint.score * 100)}%
                         {match.hint.kickoffDiff ? ` · ${match.hint.kickoffDiff > 0 ? "+" : "−"}${Math.abs(match.hint.kickoffDiff)} min` : ""}
                       </small>
                     </span>
-                  ) : <span className="muted">nije u ponudi</span>}
+                  ) : <span className="muted">not offered</span>}
                 </td>
               </tr>
             );
@@ -122,10 +122,10 @@ export function SuspendedTable({ matches }) {
       <table className="mc-board missing-board">
         <thead>
           <tr>
-            <th className="mc-match">Meč</th>
-            <th className="mc-group">Poslednja Pinnacle {`1X2 / pobednik`}</th>
-            <th className="mc-group">Početak</th>
-            <th className="mc-group">Nestala kvota</th>
+            <th className="mc-match">Match</th>
+            <th className="mc-group">Last Pinnacle {`1X2 / winner`}</th>
+            <th className="mc-group">Kickoff</th>
+            <th className="mc-group">Price gone</th>
           </tr>
         </thead>
         <tbody>

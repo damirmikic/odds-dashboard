@@ -24,19 +24,19 @@ export async function requestJson(url, options) {
   } catch (error) {
     if (error.name === "AbortError") throw error;
     setServerDown(true);
-    throw new Error("Server nije dostupan, ponovo pokušavam automatski.", { cause: error });
+    throw new Error("Server not available, retrying automatically.", { cause: error });
   }
   // 502-504 come from the reverse proxy when the app behind it is down; the service worker's offline copy has this header.
   // The app answers 502 itself, as JSON, when PinnWire or MerkurXtip failed: the server is up, the error is shown as such.
   const fromApp = (response.headers.get("Content-Type") || "").includes("application/json");
   const down = ([502, 503, 504].includes(response.status) && !fromApp) || !!response.headers.get("X-PB-Cache");
   setServerDown(down);
-  if (down && !response.headers.get("X-PB-Cache")) throw new Error("Server nije dostupan, ponovo pokušavam automatski.");
+  if (down && !response.headers.get("X-PB-Cache")) throw new Error("Server not available, retrying automatically.");
   const result = await response.json().catch((error) => {
     if (error.name === "AbortError" || response.ok) throw error;
     return {};
   });
-  if (!response.ok) throw new Error(result.error || `Zahtev nije uspeo (${response.status})`);
+  if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
   // set by the service worker when it answers offline from its copy of the last good response
   const cachedAt = response.headers.get("X-PB-Cache");
   if (cachedAt && result && typeof result === "object") result.__cachedAt = cachedAt;

@@ -37,7 +37,7 @@ def setup(directory):
         os.makedirs(directory, exist_ok=True)
         handler = RotatingFileHandler(path, maxBytes=MAX_BYTES, backupCount=BACKUPS, encoding="utf-8")
     except OSError as exc:
-        logger.warning("Log fajl nije dostupan, logujem samo u konzolu: %s", exc)
+        logger.warning("Log file not available, logging to the console only: %s", exc)
         return None
     handler.setFormatter(formatter)
     logger.addHandler(handler)

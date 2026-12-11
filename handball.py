@@ -30,7 +30,7 @@ MIN_PAIR_SCORE = common.OTHER_MIN_SCORE
 PAIR_WINDOW = common.OTHER_WINDOW
 
 # (key, label, PinnWire period number)
-PERIODS = [("ft", "Ceo meč", 0), ("h1", "1. poluvreme", 1)]
+PERIODS = [("ft", "Full match", 0), ("h1", "1st half", 1)]
 NUMBERS = {key: number for key, _, number in PERIODS}
 
 # Each set is (line param, home/over code, away/under code); the param holds the home-side line.
@@ -54,7 +54,7 @@ GROUPS = [
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
     ("x12", "1X2", (("home", "1"), ("draw", "X"), ("away", "2"))),
     ("spreads", "Hendikep", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno golova", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno golova", (("over", "Over"), ("under", "Under"))),
 ]
 EMPTY = {"ml": None, "x12": None, "spreads": {}, "totals": {}}
 
@@ -156,7 +156,7 @@ def compare(pin, merkur, period="ft", limits=None):
 
 
 PERIOD_LABELS = {key: label for key, label, _ in PERIODS}
-PREFIXES = {"ft": "", "h1": "1.pol "}
+PREFIXES = {"ft": "", "h1": "1H "}
 
 
 # ------------------------------------------------------------------------- pairing

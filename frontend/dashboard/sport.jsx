@@ -1,7 +1,7 @@
 // Basketball, tennis, hockey and MMA screen (SportPane), its board, odds modal and board loading.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { readStored, requestJson, writeStored } from "./api.js";
-import { DAY_FILTERS, clockFmt, dayKey, dayLabel, evClass, fmt2, fmtEv, fmtKickoffShort, fmtLimit, fmtLine, fmtMargins, fmtOdds, inDayFilter, merkurClass, merkurTitle, timeFmt } from "./format.js";
+import { DAY_FILTERS, clockFmt, dayKey, dayLabel, evClass, fmt2, fmtEv, fmtKickoffShort, fmtLimit, fmtLine, fmtMargins, fmtOdds, groupLabel, inDayFilter, merkurClass, merkurTitle, timeFmt } from "./format.js";
 import { CompBadge, KickoffWarning, ModeledTag, StaleTag } from "./ui.jsx";
 import { PriceChart, Sparkline, histKey, usePriceHistory } from "./priceHistory.jsx";
 import { VALUE_LEVELS, ValueRange, ValueTable, bestPerMarket, isTopLeague, rangePasses } from "./value.jsx";
@@ -39,7 +39,7 @@ function SportLineCells({ cell, sides, signed, sport, match, group }) {
       group,
       line: cell.line,
       outcomeKey: side,
-      label: signed ? (side === "home" ? match.home : match.away) : (side === "over" ? "Više" : "Manje") || label,
+      label: signed ? (side === "home" ? match.home : match.away) : (side === "over" ? "Over" : "Under") || label,
       pinnacle: cell.pinnacle?.[side] ?? null,
       fair: cell.fair?.[side] ?? null,
       merkur: cell.merkur?.[side] ?? null,
@@ -49,7 +49,7 @@ function SportLineCells({ cell, sides, signed, sport, match, group }) {
   const isPicked = (side) => !!slip?.has(betId(sport, match.id, "ft", group, cell.line, side));
   return (
     <>
-      <td className="mc-line mc-group-strong" title={cell.merkur ? "Linija koju imaju obe kuće, najbliža Pinnacle glavnoj" : "Pinnacle glavna linija"}>
+      <td className="mc-line mc-group-strong" title={cell.merkur ? "Line both books offer, closest to Pinnacle's main line" : "Pinnacle main line"}>
         {fmtLine(cell.line, signed)}
       </td>
       {sides.map(([side, label], i) => (
@@ -85,7 +85,7 @@ function SportLineCells({ cell, sides, signed, sport, match, group }) {
               >
                 {fmt2(odds)}
               </span>
-            ) : <span className="muted" title="MerkurXtip nema ovu liniju">—</span>}
+            ) : <span className="muted" title="MerkurXtip does not offer this line">—</span>}
           </td>
         );
       })}
@@ -97,7 +97,7 @@ function SportDetail({ sport, match, periodKey = "ft", periodLabel, history }) {
   const [open, setOpen] = useState("");
   const slip = useBetslip();
   const rows = (periodKey === "ft" ? match.rows : match.periods?.[periodKey]) || [];
-  if (!match.merkur) return <p className="muted bb-detail">Meč nije u ponudi MerkurXtip (ili nije uparen).</p>;
+  if (!match.merkur) return <p className="muted bb-detail">Match is not in the MerkurXtip offer (or not paired).</p>;
   const modeled = rows.filter((r) => r.modeled).length;
   return (
     <div className="bb-detail">
@@ -105,21 +105,21 @@ function SportDetail({ sport, match, periodKey = "ft", periodLabel, history }) {
         {match.merkur.home} – {match.merkur.away}
         <KickoffWarning diff={match.merkur.kickoffDiff} />
         {match.merkur.stale?.map((st) => <StaleTag key={st.group} gap={st.gap} />)}
-        <small> · upoređeno {rows.length} tržišta{modeled ? `, od toga ${modeled} modelirano` : ""}</small>
+        <small> · {rows.length} markets compared{modeled ? `, ${modeled} of them modeled` : ""}</small>
       </p>
-      {!rows.length && <p className="muted">Nema tržišta koja postoje kod obe kuće.</p>}
+      {!rows.length && <p className="muted">No markets that both books offer.</p>}
       {!!rows.length && (
         <table className="lines mx-table">
           <thead>
             <tr>
-              <th>Tržište</th>
-              <th>Ishod</th>
-              <th>Fer</th>
+              <th>Market</th>
+              <th>Outcome</th>
+              <th>Fair</th>
               <th>PIN</th>
               <th>MX</th>
-              <th title="MerkurXtip kvota / Pinnacle fer kvota − 1">Razlika</th>
-              <th title="Pinnacle limit (max bet) tržišta">Max bet</th>
-              <th title="Kretanje kvota: Pinnacle (plavo) i MerkurXtip (narandžasto). Klik za grafikon.">Kretanje</th>
+              <th title="MerkurXtip price / Pinnacle fair price − 1">Diff</th>
+              <th title="Pinnacle limit (max bet) of the market">Max bet</th>
+              <th title="Price movement: Pinnacle (blue) and MerkurXtip (orange). Click for the chart.">Movement</th>
             </tr>
           </thead>
           {rows.map((r, i) => {
@@ -153,17 +153,17 @@ function SportDetail({ sport, match, periodKey = "ft", periodLabel, history }) {
                     <tr key={o.key} className={index === 0 ? "mx-first" : ""}>
                       {index === 0 && (
                         <th rowSpan={r.outcomes.length} className="mx-market">
-                          {r.group}
+                          {groupLabel(r.group)}
                           {r.line != null && <span>{fmtLine(r.line, spread)}{r.modeled && <ModeledTag />}</span>}
-                          <small title="Marža MerkurXtip / Pinnacle">{fmtMargins(r.merkurMargin, r.pinnacleMargin)}</small>
+                          <small title="Margin MerkurXtip / Pinnacle">{fmtMargins(r.merkurMargin, r.pinnacleMargin)}</small>
                         </th>
                       )}
                       <td className="mx-side">{side(o)}</td>
                       <td className="mx-fair-cell">{fmtOdds(o.fair)}</td>
-                      <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Klikni za dodavanje na tiket">
+                      <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Click to add to the slip">
                         {fmtOdds(o.pinnacle)}
                       </td>
-                      <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Klikni za dodavanje na tiket">
+                      <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Click to add to the slip">
                         <span className={`mc-cell ${merkurClass(o.merkur, o.pinnacle, o.ev)}`}><b>{fmt2(o.merkur)}</b></span>
                       </td>
                       <td><span className={`ev-chip ${evClass(o.ev)}`}>{fmtEv(o.ev)}</span></td>
@@ -185,7 +185,7 @@ function SportDetail({ sport, match, periodKey = "ft", periodLabel, history }) {
                     <td colSpan={8}>
                       <PriceChart
                         points={history.get(open)}
-                        label={`${r.group}${r.line != null ? ` ${fmtLine(r.line, spread)}` : ""} · ${side(opened)}`}
+                        label={`${groupLabel(r.group)}${r.line != null ? ` ${fmtLine(r.line, spread)}` : ""} · ${side(opened)}`}
                       />
                     </td>
                   </tr>
@@ -230,13 +230,13 @@ export function SportOddsModal({ sport, matchId, boardMatch, onClose, onCalls })
   const periodKeys = ["ft", ...Object.keys(match?.periods || {})];
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Uporedne kvote" onClick={(e) => e.stopPropagation()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label="Odds comparison" onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
           <div>
             <h2>{match?.home} <span>–</span> {match?.away}</h2>
             {match?.starts && <p>{SPORT_VIEWS[sport]?.label} · {dayLabel(new Date(match.starts))}, {timeFmt.format(new Date(match.starts))} · {match.leagueName}</p>}
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Zatvori">✕</button>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close">✕</button>
         </header>
         <div className="segmented" role="tablist">
           {periodKeys.map((key) => (
@@ -253,8 +253,8 @@ export function SportOddsModal({ sport, matchId, boardMatch, onClose, onCalls })
           ))}
         </div>
         {error && <p className="state error" role="alert">{error}</p>}
-        {!detail && !error && <p className="state">Učitavam kvote…</p>}
-        {detail?.error && <p className="state error">{detail.error} Prikazane su kvote iz liste ponude.</p>}
+        {!detail && !error && <p className="state">Loading odds…</p>}
+        {detail?.error && <p className="state error">{detail.error} Showing the odds from the offer list.</p>}
         {detail && <SportDetail sport={sport} match={detail.match} periodKey={periodKey} periodLabel={SPORT_VIEWS[sport].periods[periodKey]} history={history} />}
         {detail?.fetchedAt && <p className="muted bb-fetched">MerkurXtip {clockFmt.format(new Date(detail.fetchedAt))}</p>}
       </div>
@@ -294,7 +294,7 @@ function SportRow({ sport, match, competition, expanded, onToggle, cfg }) {
             {fmtKickoffShort(new Date(match.starts))}
             {x && <KickoffWarning diff={x.kickoffDiff} />}
             {x?.stale?.map((st) => (
-              <span key={st.group} title={`${st.group}: glavna linija MerkurXtip se razlikuje od Pinnacle`}>
+              <span key={st.group} title={`${groupLabel(st.group)}: MerkurXtip main line differs from Pinnacle`}>
                 <StaleTag gap={st.gap} />
               </span>
             ))}
@@ -336,7 +336,7 @@ function SportRow({ sport, match, competition, expanded, onToggle, cfg }) {
                 >
                   {fmt2(odds)}
                 </span>
-              ) : <span className="muted" title={x ? "MerkurXtip nema pobednika" : "Nije u ponudi MerkurXtip"}>—</span>}
+              ) : <span className="muted" title={x ? "MerkurXtip has no winner market" : "Not in the MerkurXtip offer"}>—</span>}
             </td>
           );
         })}
@@ -355,8 +355,8 @@ function SportCompareTable({ sport, matches, competitions, selectedId, onOpen })
       <table className="mc-board">
         <thead>
           <tr>
-            <th rowSpan={2} className="mc-match">Meč</th>
-            <th colSpan={6} className="mc-group-strong">Pobednik {cfg.winnerNote && <small>{cfg.winnerNote}</small>}</th>
+            <th rowSpan={2} className="mc-match">Match</th>
+            <th colSpan={6} className="mc-group-strong">Winner {cfg.winnerNote && <small>{cfg.winnerNote}</small>}</th>
             {cfg.spreadTitle && <th colSpan={7} className="mc-group-strong">{cfg.spreadTitle}</th>}
             <th colSpan={7} className="mc-group-strong">{cfg.totalTitle}</th>
           </tr>
@@ -366,13 +366,13 @@ function SportCompareTable({ sport, matches, competitions, selectedId, onOpen })
             ))}
             {cfg.spreadTitle && (
               <>
-                <th className="mc-line mc-group-strong">linija</th>
+                <th className="mc-line mc-group-strong">line</th>
                 {["No-vig", "Pinnacle", "MerkurXtip"].map((title) => (
                   <th key={`h${title}`} colSpan={2} className="mc-group">{title}</th>
                 ))}
               </>
             )}
-            <th className="mc-line mc-group-strong">linija</th>
+            <th className="mc-line mc-group-strong">line</th>
             {["No-vig", "Pinnacle", "MerkurXtip"].map((title) => (
               <th key={`t${title}`} colSpan={2} className="mc-group">{title}</th>
             ))}
@@ -427,7 +427,7 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
 
   const competitions = useMemo(() => board?.competitions || [], [board]);
   const compById = useMemo(() => new Map(competitions.map((c) => [c.id, c])), [competitions]);
-  // "Nedostaju" also lists the untracked leagues of the PinnWire feed that MerkurXtip does not offer
+  // "Missing" also lists the untracked leagues of the PinnWire feed that MerkurXtip does not offer
   const otherCompetitions = board?.otherCompetitions;
   const allCompetitions = useMemo(() => [...competitions, ...(otherCompetitions || [])], [competitions, otherCompetitions]);
   const allById = useMemo(() => new Map(allCompetitions.map((c) => [c.id, c])), [allCompetitions]);
@@ -499,9 +499,9 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
     [menuCompetitions, inValue, valueSummary, competition, valueLeague],
   );
   const allItem = inValue
-    ? { id: null, key: "all", label: "Sve lige", count: levelValues.length, active: valueLeague === "all" }
+    ? { id: null, key: "all", label: "All leagues", count: levelValues.length, active: valueLeague === "all" }
     : {
-      id: null, key: "all", label: "Sve", count: inMissing ? missingTotal : board?.matches.length || 0,
+      id: null, key: "all", label: "All", count: inMissing ? missingTotal : board?.matches.length || 0,
       active: competition === "all"
     };
 
@@ -531,7 +531,7 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
         onPick={(item) => (inValue
           ? setValueLeague((cur) => (item.id == null || cur === String(item.id) ? "all" : String(item.id)))
           : setCompetition(item.key))}
-        label={inValue ? "Value po takmičenjima" : "Takmičenja"}
+        label={inValue ? "Value by competition" : "Competitions"}
       />
       <div className="content">
         <div className="filters">
@@ -543,7 +543,7 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
               type="button"
               className={view === "value" ? "active" : ""}
               onClick={() => setView("value")}
-              title={`${valueList.length} ishoda gde je MX > Pinnacle, od toga ${fairValueCount} gde je MX ≥ fer`}
+              title={`${valueList.length} outcomes where MX > Pinnacle, ${fairValueCount} of them where MX ≥ fair`}
             >
               Value <span className="view-count">{fairValueCount}/{valueList.length}</span>
             </button>
@@ -551,9 +551,9 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
               type="button"
               className={view === "missing" ? "active" : ""}
               onClick={() => setView("missing")}
-              title="Mečevi koje Pinnacle ima, a MerkurXtip nema"
+              title="Matches Pinnacle has and MerkurXtip does not"
             >
-              Nedostaju <span className="view-count">{missingTotal}</span>
+              Missing <span className="view-count">{missingTotal}</span>
             </button>
           </div>
           {inValue && (
@@ -566,7 +566,7 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
                 ))}
               </div>
               <label className="auto">
-                Tržište
+                Market
                 <select value={valueGroup} onChange={(e) => setValueGroup(e.target.value)}>
                   {cfg.valueGroups.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
@@ -574,13 +574,13 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
               <ValueRange min={evMin} max={evMax} setMin={setEvMin} setMax={setEvMax} topOnly={topOnly} setTopOnly={setTopOnly} />
               {cfg.modeled && (
                 <>
-                  <label className="auto" title="Linije koje Pinnacle nema; fer kvota je procena modelom">
+                  <label className="auto" title="Lines Pinnacle does not quote; the fair price is a model estimate">
                     <input type="checkbox" checked={showModeled} onChange={(e) => setShowModeled(e.target.checked)} />
-                    modelirano
+                    modeled
                   </label>
-                  <label className="auto" title="Samo ishodi na strani koju favorizuje razlika glavnih linija (MerkurXtip kasni)">
+                  <label className="auto" title="Only outcomes on the side the main line gap favours (MerkurXtip lags)">
                     <input type="checkbox" checked={onlyStale} onChange={(e) => setOnlyStale(e.target.checked)} />
-                    samo kasni
+                    lagging only
                   </label>
                 </>
               )}
@@ -595,22 +595,22 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
           </div>
           {searchBox}
           <span className="legend mc-legend">
-            <span className="mc-cell mx-fair">MX ≥ fer</span>
+            <span className="mc-cell mx-fair">MX ≥ fair</span>
             <span className="mc-cell mx-above">MX &gt; Pinnacle</span>
           </span>
         </div>
         <main className="workspace">
           <section className="board-wrap">
             {error && <p className="state error" role="alert">{error}</p>}
-            {!board && loading && <p className="state">Učitavam ponudu…</p>}
+            {!board && loading && <p className="state">Loading the odds…</p>}
             {board && !inValue && view !== "suspended" && !filtered.length && (
               <p className="state">
-                {inMissing ? missingEmpty(missingTotal, competition !== "all", () => setCompetition("all")) : "Nema mečeva za izabrani filter."}
+                {inMissing ? missingEmpty(missingTotal, competition !== "all", () => setCompetition("all")) : "No matches for the selected filter."}
               </p>
             )}
             {view === "suspended" && (board?.suspended?.length
               ? <SuspendedTable matches={board.suspended} />
-              : <p className="state">Nijedan meč nije izgubio Pinnacle kvotu od pokretanja servera.</p>)}
+              : <p className="state">No match has lost its Pinnacle price since the server started.</p>)}
             {inMissing && <OtherOffered leagues={board?.otherOffered} />}
             {inMissing && !!filtered.length && <MissingTable matches={filtered} competitions={allCompetitions} sport={sport} />}
             {view === "compare" && groups.map((group) => (
@@ -619,7 +619,7 @@ export function SportPane({ board, error, loading, dayFilter, setDayFilter, quer
                 <SportCompareTable sport={sport} matches={group.matches} competitions={competitions} selectedId={oddsId} onOpen={setOddsId} />
               </div>
             ))}
-            {board && inValue && !shownValues.length && <p className="state">Nema ishoda za izabrane filtere.</p>}
+            {board && inValue && !shownValues.length && <p className="state">No outcomes for the selected filters.</p>}
             {board && inValue && !!shownValues.length && (
               <ValueTable
                 sport={sport}
@@ -663,7 +663,7 @@ export function useSportBoard(sport, setCallsToday, setApiKeySet) {
       setCallsToday(data.callsToday);
     } catch (err) {
       setError(err.message);
-      if (err.message.includes("ključ")) setApiKeySet(false);
+      if (err.message.includes("API key")) setApiKeySet(false);
     } finally {
       setLoading(false);
     }

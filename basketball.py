@@ -20,22 +20,22 @@ OFFER_PATH = "/restapi/custom/offer/sr/sport/B/mob"
 # PinnWire league_id -> display info; `mx_id` is the MerkurXtip leagueId of the same competition.
 COMPETITIONS = [
     {"id": 487, "key": "nba", "name": "NBA", "country": "USA", "code": "NBA", "mx_id": 2314399},
-    {"id": 382, "key": "euroleague", "name": "Evroliga", "country": "Europe", "code": "EL", "mx_id": 2313816},
-    {"id": 377, "key": "eurocup", "name": "Evrokup", "country": "Europe", "code": "EC", "mx_id": 2313955},
-    {"id": 197844, "key": "bcl", "name": "Liga šampiona (FIBA)", "country": "Europe", "code": "BCL",
+    {"id": 382, "key": "euroleague", "name": "EuroLeague", "country": "Europe", "code": "EL", "mx_id": 2313816},
+    {"id": 377, "key": "eurocup", "name": "EuroCup", "country": "Europe", "code": "EC", "mx_id": 2313955},
+    {"id": 197844, "key": "bcl", "name": "Champions League (FIBA)", "country": "Europe", "code": "BCL",
      "mx_id": 2403750, "mx_extra": (2314230,)},  # MerkurXtip "FIBA CL" since the 2026/27 season
     {"id": 367, "key": "fibaec", "name": "FIBA Europe Cup", "country": "Europe", "code": "FIBA EC", "mx_id": 2403767,
      "mx_extra": (2325961, 2404806)},  # some rounds are listed under the generic "International" league
     {"id": 223698, "key": "enbl", "name": "ENBL", "country": "Europe", "code": "ENBL", "mx_id": 2360673},
-    {"id": 374, "key": "vtb", "name": "VTB liga", "country": "Europe", "code": "VTB", "mx_id": 2314880},
-    {"id": 210890, "key": "aba2", "name": "ABA liga 2", "country": "Europe", "code": "ABA2", "mx_id": 2315349},
-    {"id": 383, "key": "elw", "name": "Evroliga (Ž)", "country": "Europe", "code": "ELW", "mx_id": 2313973},
-    {"id": 379, "key": "ecw", "name": "Evrokup (Ž)", "country": "Europe", "code": "ECW", "mx_id": 2315446},
-    {"id": 202722, "key": "elbl", "name": "Estonsko-letonska liga", "country": "Europe", "code": "ELBL",
+    {"id": 374, "key": "vtb", "name": "VTB League", "country": "Europe", "code": "VTB", "mx_id": 2314880},
+    {"id": 210890, "key": "aba2", "name": "ABA League 2", "country": "Europe", "code": "ABA2", "mx_id": 2315349},
+    {"id": 383, "key": "elw", "name": "EuroLeague (W)", "country": "Europe", "code": "ELW", "mx_id": 2313973},
+    {"id": 379, "key": "ecw", "name": "EuroCup (W)", "country": "Europe", "code": "ECW", "mx_id": 2315446},
+    {"id": 202722, "key": "elbl", "name": "Estonian-Latvian League", "country": "Europe", "code": "ELBL",
      "mx_id": 2403632},
     {"id": 474, "key": "itaa2", "name": "Serie A2", "country": "Italy", "code": "ITA2", "mx_id": 2315606},
     {"id": 237687, "key": "copaesp", "name": "Copa del Rey", "country": "Spain", "code": "ESP", "mx_id": 2389797},
-    {"id": 439, "key": "grelite", "name": "Elite liga", "country": "Greece", "code": "GRE", "mx_id": 2337796},
+    {"id": 439, "key": "grelite", "name": "Elite League", "country": "Greece", "code": "GRE", "mx_id": 2337796},
     {"id": 408, "key": "korisliiga", "name": "Korisliiga", "country": "Finland", "code": "FIN", "mx_id": 2313964},
     {"id": 485, "key": "lkl", "name": "LKL", "country": "Lithuania", "code": "LKL", "mx_id": 2313841},
     {"id": 208618, "key": "nkl", "name": "NKL", "country": "Lithuania", "code": "NKL", "mx_id": 2325726},
@@ -47,19 +47,19 @@ COMPETITIONS = [
     {"id": 274, "key": "lnbarg", "name": "Liga Nacional", "country": "Argentina", "code": "ARG", "mx_id": 2315603},
     {"id": 238365, "key": "rus", "name": "Superliga", "country": "Russia", "code": "RUS", "mx_id": 2339821},
     {"id": 493, "key": "ncaa", "name": "NCAA", "country": "USA", "code": "NCAA", "mx_id": 2313823},
-    {"id": 268, "key": "aba", "name": "ABA liga", "country": "Europe", "code": "ABA", "mx_id": 2314107},
+    {"id": 268, "key": "aba", "name": "ABA League", "country": "Europe", "code": "ABA", "mx_id": 2314107},
     {"id": 472, "key": "itaa", "name": "Lega A", "country": "Italy", "code": "ITA", "mx_id": 2314021},
-    {"id": 197913, "key": "tursl", "name": "Super liga", "country": "Turkey", "code": "TUR", "mx_id": 2313839},
-    {"id": 462, "key": "isrpl", "name": "Premier liga", "country": "Israel", "code": "ISR", "mx_id": 2314182},
+    {"id": 197913, "key": "tursl", "name": "Super League", "country": "Turkey", "code": "TUR", "mx_id": 2313839},
+    {"id": 462, "key": "isrpl", "name": "Premier League", "country": "Israel", "code": "ISR", "mx_id": 2314182},
     {"id": 415, "key": "fraprob", "name": "Pro B", "country": "France", "code": "FRA2", "mx_id": 2387819},
-    {"id": 417, "key": "fracup", "name": "Kup Francuske", "country": "France", "code": "FRAC", "mx_id": 2326061},
+    {"id": 417, "key": "fracup", "name": "French Cup", "country": "France", "code": "FRAC", "mx_id": 2326061},
     {"id": 565, "key": "swebl", "name": "Basketligan", "country": "Sweden", "code": "SWE", "mx_id": 2313843},
     {"id": 297, "key": "bulnbl", "name": "NBL", "country": "Bulgaria", "code": "BUL", "mx_id": 2314214},
-    {"id": 213144, "key": "icelandw", "name": "Úrvalsdeild (Ž)", "country": "Iceland", "code": "ISLW",
+    {"id": 213144, "key": "icelandw", "name": "Úrvalsdeild (W)", "country": "Iceland", "code": "ISLW",
      "mx_id": 2394983},
     {"id": 303, "key": "cba", "name": "CBA", "country": "China", "code": "CBA", "mx_id": 2313954},
     {"id": 482, "key": "kbl", "name": "KBL", "country": "South Korea", "code": "KBL", "mx_id": 2380450},
-    {"id": 481, "key": "wkbl", "name": "WKBL (Ž)", "country": "South Korea", "code": "WKBL", "mx_id": 2313974},
+    {"id": 481, "key": "wkbl", "name": "WKBL (W)", "country": "South Korea", "code": "WKBL", "mx_id": 2313974},
     {"id": 211487, "key": "qbl", "name": "QBL", "country": "Qatar", "code": "QAT", "mx_id": 2377351},
     {"id": 207009, "key": "slv", "name": "Liga Mayor", "country": "El Salvador", "code": "SLV", "mx_id": 2330227},
     {"id": 317, "key": "denbl", "name": "Basketligaen", "country": "Denmark", "code": "DEN", "mx_id": 2313968},
@@ -67,7 +67,7 @@ COMPETITIONS = [
     {"id": 203908, "key": "chilnb", "name": "LNB", "country": "Chile", "code": "CHL", "mx_id": 2395984},
     {"id": 207008, "key": "colbpc", "name": "Baloncesto Profesional", "country": "Colombia", "code": "COL",
      "mx_id": 2370633},
-    {"id": 210237, "key": "pol1b", "name": "1. liga", "country": "Poland", "code": "POL", "mx_id": 2358947},
+    {"id": 210237, "key": "pol1b", "name": "1. Liga", "country": "Poland", "code": "POL", "mx_id": 2358947},
     {"id": 215513, "key": "prylnb", "name": "LNB", "country": "Paraguay", "code": "PRY", "mx_id": 2381490},
     {"id": 548, "key": "svnskl", "name": "1. SKL", "country": "Slovenia", "code": "SVN", "mx_id": 2313969},
     {"id": 197721, "key": "jpnbprem", "name": "B.League Premier", "country": "Japan", "code": "JPN", "mx_id": 2313965},
@@ -75,38 +75,38 @@ COMPETITIONS = [
     {"id": 212805, "key": "isrnl", "name": "National League", "country": "Israel", "code": "ISR2", "mx_id": 2316038},
     {"id": 321, "key": "gbrslb", "name": "SLB", "country": "Great Britain", "code": "UK", "mx_id": 2376194},
     {"id": 203909, "key": "hunnbia", "name": "NB I. A", "country": "Hungary", "code": "HUN", "mx_id": 2348405},
-    {"id": 527, "key": "rouda", "name": "Divizija A", "country": "Romania", "code": "ROU", "mx_id": 2314323},
+    {"id": 527, "key": "rouda", "name": "Division A", "country": "Romania", "code": "ROU", "mx_id": 2314323},
     {"id": 216565, "key": "beltd1", "name": "Top Division 1", "country": "Belgium", "code": "BEL", "mx_id": 2341912},
     {"id": 238434, "key": "taitpbl", "name": "TPBL", "country": "Taiwan", "code": "TPBL", "mx_id": 2375648},
-    {"id": 306, "key": "croa1", "name": "A1 liga", "country": "Croatia", "code": "CRO", "mx_id": 2313962},
-    {"id": 305, "key": "crocupbb", "name": "Kup", "country": "Croatia", "code": "CROC", "mx_id": 2314452},
-    {"id": 484, "key": "ltucupbb", "name": "Kup", "country": "Lithuania", "code": "LTUC", "mx_id": 2390278},
-    {"id": 218837, "key": "bnxt", "name": "BNXT liga", "country": "Europe", "code": "BNXT", "mx_id": 2350882},
+    {"id": 306, "key": "croa1", "name": "A1 League", "country": "Croatia", "code": "CRO", "mx_id": 2313962},
+    {"id": 305, "key": "crocupbb", "name": "Cup", "country": "Croatia", "code": "CROC", "mx_id": 2314452},
+    {"id": 484, "key": "ltucupbb", "name": "Cup", "country": "Lithuania", "code": "LTUC", "mx_id": 2390278},
+    {"id": 218837, "key": "bnxt", "name": "BNXT League", "country": "Europe", "code": "BNXT", "mx_id": 2350882},
     {"id": 414, "key": "fralnb", "name": "LNB Elite", "country": "France", "code": "FRA", "mx_id": 2388436},
     {"id": 208325, "key": "geosl", "name": "Superliga", "country": "Georgia", "code": "GEO", "mx_id": 2340058},
     {"id": 423, "key": "gerbbl", "name": "BBL", "country": "Germany", "code": "GER", "mx_id": 2319284},
     {"id": 212395, "key": "itab", "name": "Serie B", "country": "Italy", "code": "ITA3", "mx_id": 2320232},
     {"id": 512, "key": "polplk", "name": "PLK", "country": "Poland", "code": "POL1", "mx_id": 2313956},
-    {"id": 537, "key": "srbkls", "name": "Naša liga (KLS)", "country": "Serbia", "code": "SRB", "mx_id": 2314106},
+    {"id": 537, "key": "srbkls", "name": "KLS", "country": "Serbia", "code": "SRB", "mx_id": 2314106},
     {"id": 544, "key": "svkext", "name": "Extraliga", "country": "Slovakia", "code": "SVK", "mx_id": 2313963},
     {"id": 5608, "key": "phlpba", "name": "PBA Governors Cup", "country": "Philippines", "code": "PHL", "mx_id": 2400006},
     {"id": 517, "key": "porlpb", "name": "LPB", "country": "Portugal", "code": "POR", "mx_id": 2314108},
     {"id": 556, "key": "espfeb", "name": "Liga FEB", "country": "Spain", "code": "ESP2", "mx_id": 2374667},
     {"id": 559, "key": "espacb", "name": "ACB", "country": "Spain", "code": "ACB", "mx_id": 2313840},
-    {"id": 210094, "key": "esplfw", "name": "Liga Femenina (Ž)", "country": "Spain", "code": "ESPW", "mx_id": 2395684},
+    {"id": 210094, "key": "esplfw", "name": "Liga Femenina (W)", "country": "Spain", "code": "ESPW", "mx_id": 2395684},
     {"id": 313, "key": "czenbl", "name": "NBL", "country": "Czech Republic", "code": "CZE", "mx_id": 2313961},
     {"id": 430, "key": "gerproa", "name": "Pro A", "country": "Germany", "code": "GER2", "mx_id": 2313971},
     {"id": 431, "key": "gerprob", "name": "Pro B", "country": "Germany", "code": "GER3", "mx_id": 2378366},
     {"id": 285, "key": "autslbb", "name": "Superliga", "country": "Austria", "code": "AUT", "mx_id": 2330049},
-    {"id": 6739, "key": "autcupbb", "name": "Kup", "country": "Austria", "code": "AUTC", "mx_id": 2314451},
-    {"id": 223634, "key": "bihd1", "name": "Prvenstvo BiH", "country": "Bosnia and Herzegovina", "code": "BIH", "mx_id": 2382106},
-    {"id": 4530, "key": "isrleaguecup", "name": "Liga kup", "country": "Israel", "code": "ISRLC", "mx_id": 2324727},
-    {"id": 312, "key": "czecupbb", "name": "Kup", "country": "Czech Republic", "code": "CZEC", "mx_id": 2343042},
-    {"id": 192318, "key": "ewq", "name": "Kval. za EuroBasket (Ž)", "country": "FIBA", "code": "EWQ", "mx_id": 2390595},
-    {"id": 207012, "key": "lbnd1", "name": "Liga Libana", "country": "Lebanon", "code": "LBN", "mx_id": 2326643},
+    {"id": 6739, "key": "autcupbb", "name": "Cup", "country": "Austria", "code": "AUTC", "mx_id": 2314451},
+    {"id": 223634, "key": "bihd1", "name": "BiH Championship", "country": "Bosnia and Herzegovina", "code": "BIH", "mx_id": 2382106},
+    {"id": 4530, "key": "isrleaguecup", "name": "League Cup", "country": "Israel", "code": "ISRLC", "mx_id": 2324727},
+    {"id": 312, "key": "czecupbb", "name": "Cup", "country": "Czech Republic", "code": "CZEC", "mx_id": 2343042},
+    {"id": 192318, "key": "ewq", "name": "EuroBasket Qualifiers (W)", "country": "FIBA", "code": "EWQ", "mx_id": 2390595},
+    {"id": 207012, "key": "lbnd1", "name": "Lebanese League", "country": "Lebanon", "code": "LBN", "mx_id": 2326643},
     {"id": 238871, "key": "chncbacc", "name": "CBA Club Cup", "country": "China", "code": "CHNC", "mx_id": 2376520},
-    {"id": 199576, "key": "fibawcqeu", "name": "Kval. za SP Evropa", "country": "FIBA", "code": "WCQE", "mx_id": 2316223},
-    {"id": 199579, "key": "fibawcqam", "name": "Kval. za SP Amerika", "country": "FIBA", "code": "WCQA", "mx_id": 2322112},
+    {"id": 199576, "key": "fibawcqeu", "name": "World Cup Qualifiers Europe", "country": "FIBA", "code": "WCQE", "mx_id": 2316223},
+    {"id": 199579, "key": "fibawcqam", "name": "World Cup Qualifiers Americas", "country": "FIBA", "code": "WCQA", "mx_id": 2322112},
     {"id": 214318, "key": "chnnbl", "name": "NBL", "country": "China", "code": "CHN2", "mx_id": 2342370},
 ]
 MX_COMP = {mid: c["id"] for c in COMPETITIONS for mid in (c["mx_id"], *c.get("mx_extra", ()))}
@@ -141,7 +141,7 @@ NORMAL = NormalDist()
 # (key, label, PinnWire period number, spread of the margin/total relative to the full game).
 # PinnWire numbers basketball periods 0 = game, 1 = 1st half, 3 = 1st quarter; it quotes the quarter only close to
 # the start, so a quarter is compared once it appears.
-PERIODS = [("ft", "Ceo meč", 0, 1.0), ("ht", "1. poluvreme", 1, 0.71), ("q1", "1. četvrtina", 3, 0.5)]
+PERIODS = [("ft", "Full match", 0, 1.0), ("ht", "1st half", 1, 0.71), ("q1", "1st quarter", 3, 0.5)]
 # MerkurXtip codes per period: winner (draw no bet for the half and the quarter) and sets of
 # (line param, home/over code, away/under code).
 MX_PERIOD = {
@@ -166,9 +166,9 @@ GROUPS = [
     # key in pinnacle_markets()/merkur_markets(), group label, outcome sides
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
     ("spreads", "Hendikep", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno poena", (("over", "Više"), ("under", "Manje"))),
-    ("home", "Poeni domaćin", (("over", "Više"), ("under", "Manje"))),
-    ("away", "Poeni gost", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno poena", (("over", "Over"), ("under", "Under"))),
+    ("home", "Poeni domaćin", (("over", "Over"), ("under", "Under"))),
+    ("away", "Poeni gost", (("over", "Over"), ("under", "Under"))),
 ]
 
 
@@ -378,7 +378,7 @@ def board_cell(group_rows, pin_lines, sides):
 
 
 PERIOD_LABELS = {key: label for key, label, _, _ in PERIODS}
-PREFIXES = {"ft": "", "ht": "1.pol ", "q1": "1.čet "}
+PREFIXES = {"ft": "", "ht": "1H ", "q1": "1Q "}
 
 
 def value_items(match_id, rows, stale=None):
@@ -569,7 +569,7 @@ class BasketballState(common.SnapshotState):
         with self.lock:
             event = (self.events or {}).get(event_id)
         if event is None or not self.complete(event) or not self.tracked(event):
-            raise LookupError("Meč nije u ponudi (možda je počeo ili uklonjen).")
+            raise LookupError("Match is not in the offer (it may have started or been removed).")
         hit = self.pairs.get(event_id)
         error, fetched = "", self.merkur.stamp
         if hit is not None:

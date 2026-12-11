@@ -25,7 +25,7 @@ MIN_PAIR_SCORE = 0.75
 PAIR_WINDOW = 36 * 60
 
 # (key, label, PinnWire period number); PinnWire numbers tennis periods 0 = match, 1 = 1st set.
-PERIODS = [("ft", "Ceo meč", 0), ("s1", "1. set", 1)]
+PERIODS = [("ft", "Full match", 0), ("s1", "1st set", 1)]
 NUMBERS = {key: number for key, _, number in PERIODS}
 
 ML = ("1", "3")
@@ -53,17 +53,17 @@ SET_TOTAL = (2.5, "261", "260")
 # "Igrač 1 / 2 osvaja set": MerkurXtip prices only the yes side; Pinnacle's set handicap gives both
 SET_WIN = {"home": "50271", "away": "50272"}
 SET_WIN_GROUPS = {"home": "Igrač 1 osvaja set", "away": "Igrač 2 osvaja set"}
-SET_WIN_LABELS = (("yes", "Da"), ("no", "Ne"))
+SET_WIN_LABELS = (("yes", "Yes"), ("no", "No"))
 
 GROUPS = [
     # key in pinnacle_markets()/merkur_markets(), group label, outcome sides
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
     ("setspreads", "Hendikep setova", (("home", "1"), ("away", "2"))),
-    ("settotals", "Ukupno setova", (("over", "Više"), ("under", "Manje"))),
+    ("settotals", "Ukupno setova", (("over", "Over"), ("under", "Under"))),
     ("spreads", "Hendikep gemova", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno gemova", (("over", "Više"), ("under", "Manje"))),
-    ("home", "Gemovi igrač 1", (("over", "Više"), ("under", "Manje"))),
-    ("away", "Gemovi igrač 2", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno gemova", (("over", "Over"), ("under", "Under"))),
+    ("home", "Gemovi igrač 1", (("over", "Over"), ("under", "Under"))),
+    ("away", "Gemovi igrač 2", (("over", "Over"), ("under", "Under"))),
 ]
 EMPTY = {key: {} for key in ("setspreads", "settotals", "spreads", "totals", "home", "away")}
 EMPTY["setwin"] = {}
@@ -238,7 +238,7 @@ def _set_win_limit(pin, limits, side):
 
 
 PERIOD_LABELS = {key: label for key, label, _ in PERIODS}
-PREFIXES = {"ft": "", "s1": "1.set "}
+PREFIXES = {"ft": "", "s1": "1S "}
 
 
 def player_score(pinnacle, merkur):

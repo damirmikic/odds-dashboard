@@ -1,13 +1,13 @@
-// Drop alerts: polling /api/drops, toasts and the Alerti page.
+// Drop alerts: polling /api/drops, toasts and the Alerts page.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requestJson } from "./api.js";
 import { LOCALE, evClass, fmtEv, fmtKickoffShort, fmtLine, fmtOdds } from "./format.js";
 
-const DROP_MARKETS = { moneyline: "Pobednik", spread: "Hendikep", total: "Ukupno" };
+const DROP_MARKETS = { moneyline: "Winner", spread: "Handicap", total: "Total" };
 
-const DROP_SIDES = { home: "1", draw: "X", away: "2", over: "V", under: "M" };
+const DROP_SIDES = { home: "1", draw: "X", away: "2", over: "O", under: "U" };
 
-const DROP_PERIODS = { football: { 1: "1. pol. " }, basketball: { 1: "1. pol. ", 3: "1. čet. " }, tennis: { 1: "1. set " }, hockey: { 1: "1. per. ", 2: "2. per. ", 3: "3. per. " }, mma: {}, handball: { 1: "1. pol. " } };
+const DROP_PERIODS = { football: { 1: "1H " }, basketball: { 1: "1H ", 3: "1Q " }, tennis: { 1: "1st set " }, hockey: { 1: "1P ", 2: "2P ", 3: "3P " }, mma: {}, handball: { 1: "1H " } };
 
 // One alert per match, market, period and side: of several drops on different lines the one with the largest
 // MerkurXtip edge stays (without a MerkurXtip price, the largest drop).
@@ -116,42 +116,42 @@ export function AlertsPage({ alerts, threshold, setThreshold, notify, setNotify,
   return (
     <div className="alerts-page">
       <div className="filters">
-        <label className="auto" title="Prikazuju se samo padovi Pinnacle kvote od najmanje ovoliko procenata">
-          Minimalni pad
+        <label className="auto" title="Only Pinnacle price drops of at least this many percent are shown">
+          Minimum drop
           <select value={threshold} onChange={(e) => setThreshold(Number(e.target.value))}>
             {DROP_LEVELS.map((p) => <option key={p} value={p}>≥ {p}%</option>)}
           </select>
         </label>
         <div className="segmented">
-          {[["all", "Svi"], ["football", "Fudbal"], ["basketball", "Košarka"], ["tennis", "Tenis"], ["hockey", "Hokej"], ["mma", "MMA"], ["handball", "Rukomet i odbojka"]].map(([key, label]) => (
+          {[["all", "All"], ["football", "Football"], ["basketball", "Basketball"], ["tennis", "Tennis"], ["hockey", "Hockey"], ["mma", "MMA"], ["handball", "Handball & volleyball"]].map(([key, label]) => (
             <button key={key} type="button" className={sportFilter === key ? "active" : ""} onClick={() => setSportFilter(key)}>
               {label}
             </button>
           ))}
         </div>
-        <label className="auto" title="Skočna kartica i zvuk kad stigne novi pad">
+        <label className="auto" title="Pop-up card and sound when a new drop arrives">
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-          Obaveštenja i zvuk
+          Notifications and sound
         </label>
-        <label className="auto" title="Prikaži i javi samo padove gde je MerkurXtip kvota iznad nove Pinnacle fer kvote">
+        <label className="auto" title="Show and notify only drops where the MerkurXtip price is above the new Pinnacle fair price">
           <input type="checkbox" checked={edgeOnly} onChange={(e) => setEdgeOnly(e.target.checked)} />
-          Samo gde Merkur kasni
+          Only where Merkur lags
         </label>
-        <button type="button" className="button ghost" onClick={onClear} disabled={!alerts.length}>Obriši listu</button>
+        <button type="button" className="button ghost" onClick={onClear} disabled={!alerts.length}>Clear list</button>
       </div>
       {stream && !stream.connected && (
-        <p className="state">Drop stream nije povezan{stream.error ? `: ${stream.error}` : ""}. Ponovo se povezuje…</p>
+        <p className="state">Drop stream not connected{stream.error ? `: ${stream.error}` : ""}. Reconnecting…</p>
       )}
       {!shown.length ? (
         <p className="state">
-          Nema padova od {threshold}% ili više{edgeOnly ? " sa Merkur prednošću" : ""}. Padovi stižu uživo preko PinnWire
-          streama (posle {DROP_RECHECK} s provere da kvota nije vraćena) i čuvaju se dok je stranica otvorena.
+          No drops of {threshold}% or more{edgeOnly ? " with a Merkur edge" : ""}. Drops arrive live over the PinnWire
+          stream (after a {DROP_RECHECK} s check that the price did not bounce back) and are kept while the page is open.
         </p>
       ) : (
         <div className="board-scroll">
           <table className="board alerts-table">
             <thead>
-              <tr><th>Vreme</th><th>Meč</th><th>Tržište</th><th>Pinnacle</th><th>Pad</th><th>Fer</th><th>Merkur</th><th>Prednost</th></tr>
+              <tr><th>Time</th><th>Match</th><th>Market</th><th>Pinnacle</th><th>Drop</th><th>Fair</th><th>Merkur</th><th>Edge</th></tr>
             </thead>
             <tbody>
               {shown.map((a) => (

@@ -1,14 +1,14 @@
 // Value marks: what was done about a value outcome, stored on the server and shared by every user (polled).
 import { useState, useSyncExternalStore } from "react";
 import { requestJson } from "./api.js";
-import { fmt2 } from "./format.js";
+import { LOCALE, fmt2 } from "./format.js";
 
 export const MARK_STATUSES = [
-  ["done", "Urađeno"],
-  ["deposit", "Ostavljeno zbog uplate"],
-  ["blocked", "Blokiran u ponudi"],
-  ["nochange", "Ne povlači promene"],
-  ["custom", "Ostalo…"],
+  ["done", "Done"],
+  ["deposit", "Left because of a deposit"],
+  ["blocked", "Blocked in the offer"],
+  ["nochange", "Does not need a change"],
+  ["custom", "Other…"],
 ];
 const STATUS_LABEL = Object.fromEntries(MARK_STATUSES);
 const POLL_MS = 15000;
@@ -73,7 +73,7 @@ async function saveMark(body) {
   } catch (err) {
     marks = before;
     emit();
-    window.alert(`Oznaka nije sačuvana: ${err.message}`);
+    window.alert(`Mark not saved: ${err.message}`);
   }
 }
 
@@ -81,7 +81,7 @@ export function markLabel(mark) {
   return mark.status === "custom" ? mark.note : STATUS_LABEL[mark.status] || mark.status;
 }
 
-// Status picker in a Value row: the fixed statuses, or "Ostalo…" with a note of one's own.
+// Status picker in a Value row: the fixed statuses, or "Other…" with a note of one's own.
 // Render it with key={markKey(...) + mark status/note} so a mark changed by someone else resets the local draft.
 export function MarkCell({ sport, value, match, mark }) {
   const [custom, setCustom] = useState(mark?.status === "custom");
@@ -105,9 +105,9 @@ export function MarkCell({ sport, value, match, mark }) {
   };
   const moved = mark && mark.merkur != null && value.merkur != null && Math.abs(mark.merkur - value.merkur) > 1e-9;
   const title = mark
-    ? `${markLabel(mark)} · ${new Date(mark.at).toLocaleString("sr-RS")}${mark.user ? ` · ${mark.user}` : ""}` +
-      (mark.merkur != null ? ` · MX kvota pri označavanju ${fmt2(mark.merkur)}` : "")
-    : "Označi šta je urađeno sa ovim ishodom (vide svi korisnici)";
+    ? `${markLabel(mark)} · ${new Date(mark.at).toLocaleString(LOCALE)}${mark.user ? ` · ${mark.user}` : ""}` +
+      (mark.merkur != null ? ` · MX price when marked ${fmt2(mark.merkur)}` : "")
+    : "Mark what was done about this outcome (every user sees it)";
   return (
     <div className="mark-cell" title={title} onClick={(event) => event.stopPropagation()}>
       <select value={custom ? "custom" : mark?.status || ""} onChange={onSelect}
@@ -116,11 +116,11 @@ export function MarkCell({ sport, value, match, mark }) {
         {MARK_STATUSES.map(([status, label]) => <option key={status} value={status}>{label}</option>)}
       </select>
       {custom && (
-        <input className="mark-note" value={note} maxLength={200} placeholder="Napomena…" autoFocus={!mark}
+        <input className="mark-note" value={note} maxLength={200} placeholder="Note…" autoFocus={!mark}
           onChange={(event) => setNote(event.target.value)} onBlur={saveNote}
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
       )}
-      {moved && <small className="mark-moved">MX kvota promenjena ({fmt2(mark.merkur)} → {fmt2(value.merkur)})</small>}
+      {moved && <small className="mark-moved">MX price changed ({fmt2(mark.merkur)} → {fmt2(value.merkur)})</small>}
     </div>
   );
 }

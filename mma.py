@@ -34,7 +34,7 @@ ROUNDS = [("our", "54291", "54290")]
 GROUPS = [
     # key in pinnacle_markets()/merkur_markets(), group label, outcome sides
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno rundi", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno rundi", (("over", "Over"), ("under", "Under"))),
 ]
 
 # (league name prefix, badge code, badge class); the first prefix that matches wins
@@ -102,7 +102,7 @@ def compare(pin, merkur, limits=None):
     return rows
 
 
-PERIOD_LABELS = {"ft": "Borba"}
+PERIOD_LABELS = {"ft": "Fight"}
 PREFIXES = {"ft": ""}
 
 

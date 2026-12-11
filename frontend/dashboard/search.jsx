@@ -41,7 +41,7 @@ export function GlobalSearch({ query, setQuery, hits, onOpen }) {
       <input
         className="search"
         type="search"
-        placeholder="Pretraga timova…"
+        placeholder="Search teams…"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -56,7 +56,7 @@ export function GlobalSearch({ query, setQuery, hits, onOpen }) {
       />
       {open && query.trim() && (
         <div className="search-hits" role="listbox">
-          {!shown.length && <p className="search-empty">Nema mečeva ni u jednom sportu.</p>}
+          {!shown.length && <p className="search-empty">No matches in any sport.</p>}
           {shown.map((hit) => {
             const m = hit.match;
             const ev = m.merkur?.best?.ev;
@@ -76,11 +76,11 @@ export function GlobalSearch({ query, setQuery, hits, onOpen }) {
                 <span className="search-time">{fmtKickoffShort(new Date(m.starts))}</span>
                 {m.merkur
                   ? <span className={`search-ev ${evClass(ev)}`}>{fmtEv(ev)}</span>
-                  : <span className="search-ev muted">nije u MX</span>}
+                  : <span className="search-ev muted">not in MX</span>}
               </button>
             );
           })}
-          {hits.length > shown.length && <p className="search-empty">još {hits.length - shown.length}…</p>}
+          {hits.length > shown.length && <p className="search-empty">{hits.length - shown.length} more…</p>}
         </div>
       )}
     </div>

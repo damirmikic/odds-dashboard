@@ -1,7 +1,7 @@
 // Football match detail panel and odds modal.
 import { useEffect, useState } from "react";
 import { requestJson } from "../api.js";
-import { clockFmt, dayLabel, evClass, fmtEv, fmtLimit, fmtLine, fmtMargins, fmtOdds, fmtPct, marketLine, merkurClass, timeFmt } from "../format.js";
+import { clockFmt, dayLabel, evClass, fmtEv, fmtLimit, fmtLine, fmtMargins, fmtOdds, fmtPct, groupLabel, marketLine, merkurClass, timeFmt } from "../format.js";
 import { CompBadge, DerivedTag, KickoffWarning, ML_SIDES, Price } from "../ui.jsx";
 import { PriceChart, Sparkline, histKey, usePriceHistory } from "../priceHistory.jsx";
 import { betId, useBetslip } from "../betslip.jsx";
@@ -10,7 +10,7 @@ function MerkurComparison({ merkur, periodKey, matchId, home, away, starts, hist
   const [open, setOpen] = useState("");
   const slip = useBetslip();
   if (!merkur) {
-    return <p className="state">Meč nije u ponudi MerkurXtip (ili nije uparen).</p>;
+    return <p className="state">Match is not in the MerkurXtip offer (or not paired).</p>;
   }
   const rows = merkur.periods[periodKey] || [];
   const sideLabel = (group, label) => {
@@ -20,27 +20,27 @@ function MerkurComparison({ merkur, periodKey, matchId, home, away, starts, hist
   return (
     <section className="detail-card mx-card">
       <h3>
-        MerkurXtip vs Pinnacle fer
-        <small>šifra {merkur.code} · {clockFmt.format(new Date(merkur.fetchedAt))}</small>
+        MerkurXtip vs Pinnacle fair
+        <small>code {merkur.code} · {clockFmt.format(new Date(merkur.fetchedAt))}</small>
       </h3>
       <p className="mx-names">
         {merkur.home} – {merkur.away}
         <KickoffWarning diff={merkur.kickoffDiff} />
       </p>
-      {merkur.error && <p className="state error">{merkur.error} Prikazane su kvote iz liste ponude.</p>}
-      {!rows.length && <p className="muted">Nema tržišta koja postoje kod obe kuće za ovaj period.</p>}
+      {merkur.error && <p className="state error">{merkur.error} Showing the odds from the offer list.</p>}
+      {!rows.length && <p className="muted">No markets that both books offer for this period.</p>}
       {!!rows.length && (
         <table className="lines mx-table">
           <thead>
             <tr>
-              <th>Tržište</th>
-              <th>Ishod</th>
-              <th>Fer</th>
+              <th>Market</th>
+              <th>Outcome</th>
+              <th>Fair</th>
               <th>PIN</th>
               <th>MX</th>
-              <th title="MerkurXtip kvota / Pinnacle fer kvota − 1">Razlika</th>
-              <th title="Pinnacle limit (max bet) tržišta">Max bet</th>
-              <th title="Kretanje kvota: Pinnacle (plavo) i MerkurXtip (narandžasto). Klik za grafikon.">Kretanje</th>
+              <th title="MerkurXtip price / Pinnacle fair price − 1">Diff</th>
+              <th title="Pinnacle limit (max bet) of the market">Max bet</th>
+              <th title="Price movement: Pinnacle (blue) and MerkurXtip (orange). Click for the chart.">Movement</th>
             </tr>
           </thead>
           {rows.map((row, i) => {
@@ -69,19 +69,19 @@ function MerkurComparison({ merkur, periodKey, matchId, home, away, starts, hist
                 <tr key={o.key} className={index === 0 ? "mx-first" : ""}>
                   {index === 0 && (
                     <th rowSpan={row.outcomes.length} className="mx-market">
-                      {row.group}
+                      {groupLabel(row.group)}
                       {row.line != null && <span>{marketLine(row.group, row.line)}{row.derived && <DerivedTag />}</span>}
-                      <small title="Marža MerkurXtip / Pinnacle">
+                      <small title="Margin MerkurXtip / Pinnacle">
                         {fmtMargins(row.merkurMargin, row.pinnacleMargin)}
                       </small>
                     </th>
                   )}
                   <td className="mx-side">{sideLabel(row.group, o.label)}</td>
                   <td className="mx-fair-cell">{fmtOdds(o.fair)}</td>
-                  <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Klikni za dodavanje na tiket">
+                  <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Click to add to the slip">
                     {fmtOdds(o.pinnacle)}
                   </td>
-                  <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Klikni za dodavanje na tiket">
+                  <td className={`mc-click${picked ? " slip-selected" : ""}`} onClick={pickOutcome} title="Click to add to the slip">
                     <span className={`mc-cell ${merkurClass(o.merkur, o.pinnacle, o.ev)}`}><b>{fmtOdds(o.merkur)}</b></span>
                   </td>
                   <td><span className={`ev-chip ${evClass(o.ev)}`}>{fmtEv(o.ev)}</span></td>
@@ -106,7 +106,7 @@ function MerkurComparison({ merkur, periodKey, matchId, home, away, starts, hist
                   <td colSpan={8}>
                     <PriceChart
                       points={history.get(open)}
-                      label={`${row.group}${row.line != null ? ` ${marketLine(row.group, row.line)}` : ""} · ${sideLabel(row.group, opened.label)}`}
+                      label={`${groupLabel(row.group)}${row.line != null ? ` ${marketLine(row.group, row.line)}` : ""} · ${sideLabel(row.group, opened.label)}`}
                     />
                   </td>
                 </tr>
@@ -122,10 +122,10 @@ function MerkurComparison({ merkur, periodKey, matchId, home, away, starts, hist
 
 function ProbabilityBar({ ml, home, away }) {
   return (
-    <div className="prob-bar" aria-label="Fer verovatnoće">
+    <div className="prob-bar" aria-label="Fair probabilities">
       {ML_SIDES.map(([side, label]) => (
         <div key={side} className={`prob-seg ${side}`} style={{ flexGrow: ml[side].prob }}>
-          <span>{side === "home" ? home : side === "away" ? away : "Nerešeno"}</span>
+          <span>{side === "home" ? home : side === "away" ? away : "Draw"}</span>
           <strong>{fmtPct(ml[side].prob)}</strong>
           <small>{label}</small>
         </div>
@@ -144,7 +144,7 @@ function LinesTable({ title, rows, sides, signed, lineLabel }) {
           <tr>
             <th>{lineLabel}</th>
             {sides.map(([key, label]) => <th key={key}>{label}</th>)}
-            <th>Marža</th>
+            <th>Margin</th>
           </tr>
         </thead>
         <tbody>
@@ -152,7 +152,7 @@ function LinesTable({ title, rows, sides, signed, lineLabel }) {
             <tr key={row.line} className={row.main ? "main" : ""}>
               <th>
                 {fmtLine(row.line, signed)}
-                {row.main && <span className="main-tag">GL</span>}
+                {row.main && <span className="main-tag">ML</span>}
               </th>
               {sides.map(([key]) => (
                 <td key={key}><Price odds={row.odds[key]} fair={row.fair[key]} /></td>
@@ -200,16 +200,16 @@ export function DetailPanel({ matchId, boardMatch, competition, onClose, onCalls
     <aside className="detail" aria-live="polite">
       <header className="detail-head">
         <div>
-          <span className="eyebrow">{competition ? <><CompBadge competition={competition} /> {competition.name}</> : "Fudbal"}</span>
+          <span className="eyebrow">{competition ? <><CompBadge competition={competition} /> {competition.name}</> : "Football"}</span>
           <h2>{match?.home} <span>–</span> {match?.away}</h2>
           {match?.starts && <p>{dayLabel(new Date(match.starts))}, {timeFmt.format(new Date(match.starts))}</p>}
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Zatvori detalje">✕</button>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close details">✕</button>
       </header>
 
       <div className="detail-toolbar">
         <div className="segmented" role="tablist">
-          {(detail?.periods || [{ key: "ft", label: "Ceo meč" }, { key: "ht", label: "1. poluvreme" }]).map((p) => (
+          {(detail?.periods || [{ key: "ft", label: "Full match" }, { key: "ht", label: "1st half" }]).map((p) => (
             <button
               key={p.key}
               type="button"
@@ -227,33 +227,33 @@ export function DetailPanel({ matchId, boardMatch, competition, onClose, onCalls
           className="button ghost small"
           onClick={() => setRefreshTick((t) => t + 1)}
           disabled={loading}
-          title="Svež zahtev samo za ovaj meč (1 API zahtev)"
+          title="Fresh request for this match only (1 API request)"
         >
-          ↻ {loading ? "Učitavam…" : "Osveži meč"}
+          ↻ {loading ? "Loading…" : "Refresh match"}
         </button>
       </div>
 
       {error && <p className="state error" role="alert">{error}</p>}
-      {!detail && loading && <p className="state">Učitavam kvote…</p>}
+      {!detail && loading && <p className="state">Loading odds…</p>}
 
       {detail && (
         <MerkurComparison merkur={detail.merkur} periodKey={periodKey} matchId={matchId} home={match.home} away={match.away} starts={match.starts} history={history} />
       )}
 
-      {period && !period.ml && <p className="state">Pinnacle nema ponudu za ovaj period.</p>}
+      {period && !period.ml && <p className="state">Pinnacle has no odds for this period.</p>}
       {period?.ml && (
         <>
           <section className="detail-card">
-            <h3>1X2 <small>marža {period.margin != null ? `${period.margin.toFixed(2)}%` : "—"}</small></h3>
+            <h3>1X2 <small>margin {period.margin != null ? `${period.margin.toFixed(2)}%` : "—"}</small></h3>
             <ProbabilityBar ml={period.ml} home={match.home} away={match.away} />
             <table className="lines ml-table">
               <thead>
                 <tr>
                   <th />
                   <th>Pinnacle</th>
-                  <th>Fer kvota</th>
-                  <th>Fer %</th>
-                  {periodKey === "ft" && <th>Otvaranje</th>}
+                  <th>Fair price</th>
+                  <th>Fair %</th>
+                  {periodKey === "ft" && <th>Opening</th>}
                 </tr>
               </thead>
               <tbody>
@@ -273,20 +273,20 @@ export function DetailPanel({ matchId, boardMatch, competition, onClose, onCalls
           </section>
 
           <LinesTable
-            title="Azijski hendikep"
-            lineLabel="Domaćin"
+            title="Asian handicap"
+            lineLabel="Home"
             rows={period.spreads}
             sides={[["home", match.home], ["away", match.away]]}
             signed
           />
-          <LinesTable title="Ukupno golova" lineLabel="Golovi" rows={period.totals} sides={[["over", "Više"], ["under", "Manje"]]} />
+          <LinesTable title="Total goals" lineLabel="Goals" rows={period.totals} sides={[["over", "Over"], ["under", "Under"]]} />
           {["home", "away"].map((side) => (
             <LinesTable
               key={side}
-              title={`Golovi tima · ${side === "home" ? match.home : match.away}`}
-              lineLabel="Golovi"
+              title={`Team goals · ${side === "home" ? match.home : match.away}`}
+              lineLabel="Goals"
               rows={period.teamTotals?.[side]}
-              sides={[["over", "Više"], ["under", "Manje"]]}
+              sides={[["over", "Over"], ["under", "Under"]]}
             />
           ))}
         </>
@@ -294,7 +294,7 @@ export function DetailPanel({ matchId, boardMatch, competition, onClose, onCalls
 
       {detail && (
         <p className="detail-foot">
-          Ažurirano {clockFmt.format(new Date(detail.fetchedAt))}. Fer kvote: power devig. GL = glavna linija.
+          Updated {clockFmt.format(new Date(detail.fetchedAt))}. Fair prices: power devig. ML = main line.
         </p>
       )}
     </aside>
@@ -331,16 +331,16 @@ export function OddsModal({ matchId, boardMatch, onClose, onCalls }) {
   const match = detail?.match || boardMatch;
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Uporedne kvote" onClick={(e) => e.stopPropagation()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label="Odds comparison" onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
           <div>
             <h2>{match?.home} <span>–</span> {match?.away}</h2>
-            {match?.starts && <p>Fudbal · {dayLabel(new Date(match.starts))}, {timeFmt.format(new Date(match.starts))}{match.leagueName ? ` · ${match.leagueName}` : ""}</p>}
+            {match?.starts && <p>Football · {dayLabel(new Date(match.starts))}, {timeFmt.format(new Date(match.starts))}{match.leagueName ? ` · ${match.leagueName}` : ""}</p>}
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Zatvori">✕</button>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close">✕</button>
         </header>
         <div className="segmented" role="tablist">
-          {(detail?.periods || [{ key: "ft", label: "Ceo meč" }, { key: "ht", label: "1. poluvreme" }]).map((p) => (
+          {(detail?.periods || [{ key: "ft", label: "Full match" }, { key: "ht", label: "1st half" }]).map((p) => (
             <button
               key={p.key}
               type="button"
@@ -354,7 +354,7 @@ export function OddsModal({ matchId, boardMatch, onClose, onCalls }) {
           ))}
         </div>
         {error && <p className="state error" role="alert">{error}</p>}
-        {!detail && !error && <p className="state">Učitavam kvote…</p>}
+        {!detail && !error && <p className="state">Loading odds…</p>}
         {detail && (
           <MerkurComparison merkur={detail.merkur} periodKey={periodKey} matchId={matchId} home={match.home} away={match.away} starts={match.starts} history={history} />
         )}

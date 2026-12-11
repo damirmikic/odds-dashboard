@@ -1,7 +1,7 @@
 // Betslip ("Tiket") state, live board price sync, and floating comparison drawer (Pinnacle vs MerkurXtip total odds).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { readStored, writeStored } from "./api.js";
-import { evClass, fmt2, fmtEv, fmtKickoffShort, fmtLine, fmtOdds } from "./format.js";
+import { evClass, fmt2, fmtEv, fmtKickoffShort, fmtLine, fmtOdds, groupLabel, outcomeLabel } from "./format.js";
 import { SportIcon } from "./menu.jsx";
 
 const SLIP_KEY = "pb.betslip";
@@ -181,8 +181,8 @@ export function BetslipTopButton() {
   if (!slip) return null;
   const count = slip.items.length;
   const title = count && slip.pinTotal && slip.mxTotal
-    ? `Tiket (${count}): PIN ${fmtOdds(slip.pinTotal)} vs MX ${fmtOdds(slip.mxTotal)} (${fmtEv(slip.mxVsPin)})`
-    : "Tiket za poređenje ukupnih kvota (Pinnacle vs MerkurXtip)";
+    ? `Slip (${count}): PIN ${fmtOdds(slip.pinTotal)} vs MX ${fmtOdds(slip.mxTotal)} (${fmtEv(slip.mxVsPin)})`
+    : "Slip comparing total odds (Pinnacle vs MerkurXtip)";
   return (
     <button
       type="button"
@@ -191,7 +191,7 @@ export function BetslipTopButton() {
       aria-pressed={slip.open}
       title={title}
     >
-      Tiket{count > 0 && <span className="view-count">{count}</span>}
+      Slip{count > 0 && <span className="view-count">{count}</span>}
     </button>
   );
 }
@@ -200,7 +200,7 @@ function fmtMarketLabel(item) {
   const signed = item.group.startsWith("Hendikep");
   const line = item.line != null ? ` ${fmtLine(item.line, signed)}` : "";
   const period = item.period && item.period !== "ft" && item.periodLabel ? ` (${item.periodLabel})` : "";
-  return `${item.group}${line}${period}`;
+  return `${groupLabel(item.group)}${line}${period}`;
 }
 
 export function BetslipDrawer({ onOpenMatch }) {
@@ -217,19 +217,19 @@ export function BetslipDrawer({ onOpenMatch }) {
   const diffReturn = pinReturn != null && mxReturn != null ? mxReturn - pinReturn : null;
 
   return (
-    <aside className="betslip" aria-label="Tiket">
+    <aside className="betslip" aria-label="Slip">
       <header className="betslip-head">
         <div>
-          <strong>Tiket <span className="view-count">{slip.items.length}</span></strong>
-          <small>Klikni na kvotu u tabeli ili modalu da dodaš/ukloniš</small>
+          <strong>Slip <span className="view-count">{slip.items.length}</span></strong>
+          <small>Click a price in a table or modal to add or remove it</small>
         </div>
         <div className="betslip-head-actions">
           {slip.items.length > 0 && (
             <button type="button" className="button ghost small" onClick={slip.clear}>
-              Obriši sve
+              Clear all
             </button>
           )}
-          <button type="button" className="icon-button" onClick={() => slip.setOpen(false)} aria-label="Zatvori tiket">
+          <button type="button" className="icon-button" onClick={() => slip.setOpen(false)} aria-label="Close the slip">
             ✕
           </button>
         </div>
@@ -238,7 +238,7 @@ export function BetslipDrawer({ onOpenMatch }) {
       <div className="betslip-body">
         {!slip.items.length ? (
           <p className="betslip-empty">
-            Tiket je prazan. Dok je otvoren, klik na bilo koju kvotu u tabeli dodaje par na tiket.
+            The slip is empty. While it is open, clicking any price in a table adds the pick to the slip.
           </p>
         ) : (
           <ul className="betslip-list">
@@ -249,7 +249,7 @@ export function BetslipDrawer({ onOpenMatch }) {
                     type="button"
                     className="betslip-match-btn"
                     onClick={() => onOpenMatch?.({ sport: item.sport, matchId: item.matchId })}
-                    title="Otvori sve kvote za meč"
+                    title="Open every price of the match"
                   >
                     <SportIcon sport={item.sport} />
                     <span>
@@ -261,14 +261,14 @@ export function BetslipDrawer({ onOpenMatch }) {
                     type="button"
                     className="icon-button betslip-rm"
                     onClick={() => slip.remove(item.id)}
-                    aria-label={`Ukloni ${item.home} – ${item.away}`}
+                    aria-label={`Remove ${item.home} – ${item.away}`}
                   >
                     ✕
                   </button>
                 </div>
                 <div className="betslip-item-pick">
                   <span>{fmtMarketLabel(item)}</span>
-                  <strong>{item.label}</strong>
+                  <strong>{outcomeLabel(item.label)}</strong>
                 </div>
                 <div className="betslip-item-odds">
                   <span>PIN <b>{fmtOdds(item.pinnacle)}</b></span>
@@ -278,7 +278,7 @@ export function BetslipDrawer({ onOpenMatch }) {
                       {item.merkur ? fmt2(item.merkur) : "—"}
                     </b>
                   </span>
-                  {item.fair ? <span className="muted">Fer {fmtOdds(item.fair)}</span> : null}
+                  {item.fair ? <span className="muted">Fair {fmtOdds(item.fair)}</span> : null}
                   {item.ev != null && (
                     <span className={`ev-chip ${evClass(item.ev)}`}>{fmtEv(item.ev)}</span>
                   )}
@@ -293,23 +293,23 @@ export function BetslipDrawer({ onOpenMatch }) {
         <footer className="betslip-foot">
           {(slip.missingMx > 0 || slip.missingPin > 0) && (
             <p className="betslip-warn">
-              {slip.missingMx > 0 && `MerkurXtip nema kvotu za ${slip.missingMx} ${slip.missingMx === 1 ? "par" : "para"}. `}
-              {slip.missingPin > 0 && `Pinnacle nema kvotu za ${slip.missingPin} ${slip.missingPin === 1 ? "par" : "para"}.`}
+              {slip.missingMx > 0 && `MerkurXtip has no price for ${slip.missingMx} ${slip.missingMx === 1 ? "pick" : "picks"}. `}
+              {slip.missingPin > 0 && `Pinnacle has no price for ${slip.missingPin} ${slip.missingPin === 1 ? "pick" : "picks"}.`}
             </p>
           )}
           <div className="betslip-totals">
             <div className="betslip-total-box">
-              <span>Pinnacle ukupno</span>
+              <span>Pinnacle total</span>
               <strong>{slip.pinTotal ? fmtOdds(slip.pinTotal) : "—"}</strong>
             </div>
             <div className="betslip-total-box">
-              <span>MerkurXtip ukupno</span>
+              <span>MerkurXtip total</span>
               <strong className={slip.mxVsFair != null && slip.mxVsFair >= 0 ? "mx-fair-txt" : slip.mxVsPin != null && slip.mxVsPin > 0 ? "mx-above-txt" : ""}>
                 {slip.mxTotal ? fmtOdds(slip.mxTotal) : "—"}
               </strong>
             </div>
             <div className="betslip-total-box">
-              <span>Fer ukupno</span>
+              <span>Fair total</span>
               <strong className="muted">{slip.fairTotal ? fmtOdds(slip.fairTotal) : "—"}</strong>
             </div>
           </div>
@@ -322,19 +322,19 @@ export function BetslipDrawer({ onOpenMatch }) {
               </b>
             </div>
             <div>
-              <span>MX vs fer:</span>
+              <span>MX vs fair:</span>
               <span className={`ev-chip ${evClass(slip.mxVsFair)}`}>{fmtEv(slip.mxVsFair)}</span>
             </div>
           </div>
 
           <div className="betslip-stake">
             <label>
-              Ulog
+              Stake
               <input
                 type="number"
                 min="0"
                 step="any"
-                placeholder="npr. 1000"
+                placeholder="e.g. 1000"
                 value={stake}
                 onChange={(e) => setStake(e.target.value)}
               />

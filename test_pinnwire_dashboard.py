@@ -762,7 +762,7 @@ class TennisTests(unittest.TestCase):
         self.assertEqual(match["spread"]["line"], 3.5)
         self.assertEqual(match["total"]["line"], 22.5)
         self.assertTrue(all(v["merkur"] > v["pinnacle"] for v in values))
-        self.assertIn("1. set", {v["periodLabel"] for v in values})
+        self.assertIn("1st set", {v["periodLabel"] for v in values})
 
     def test_match_without_merkur_keeps_pinnacle_main_lines(self):
         match, values = tennis.shape_match(self.merged(), None)
@@ -1315,7 +1315,7 @@ class DropTests(unittest.TestCase):
 class ClvTests(unittest.TestCase):
     @staticmethod
     def match(merkur, fair=2.0, starts="2030-08-28T19:30:00Z", line=2.5, **row):
-        outcome = {"key": "over", "label": "Više", "merkur": merkur, "pinnacle": 1.9, "fair": fair,
+        outcome = {"key": "over", "label": "Over", "merkur": merkur, "pinnacle": 1.9, "fair": fair,
                    "ev": merkur / fair - 1}
         return [{"id": 7, "home": "A", "away": "B", "league": "Liga", "starts": starts,
                  "rows": [("ft", {"group": "Ukupno golova", "line": line, "outcomes": [outcome], **row})]}]
@@ -1499,8 +1499,8 @@ class AppLogTests(unittest.TestCase):
             api.down = False
             state.refresh()
             state.refresh()
-        self.assertEqual(self.messages(logs), ["football: PinnWire: PinnWire pao", "football: PinnWire ponovo radi",
-                                               "football: pun snapshot, 1 mečeva (pre: 0)"])
+        self.assertEqual(self.messages(logs), ["football: PinnWire: PinnWire pao", "football: PinnWire is back",
+                                               "football: full snapshot, 1 matches (before: 0)"])
 
     def test_halved_snapshot_is_a_warning(self):
         state = make_state(FakeAPI([event(i) for i in range(1, 21)]))
@@ -1508,7 +1508,7 @@ class AppLogTests(unittest.TestCase):
         state.get_api().full = [event(1)]
         with self.assertLogs("xtip.snapshot", "WARNING") as logs:
             state.refresh(full=True)
-        self.assertIn("broj mečeva je pao sa 20 na 1", logs.output[0])
+        self.assertIn("match count dropped from 20 to 1", logs.output[0])
 
     def test_merkur_outage_logs_once_and_recovery_once(self):
         class Flaky(FakeMerkurAPI):
@@ -1527,7 +1527,7 @@ class AppLogTests(unittest.TestCase):
             state.merkur_offer()
             api.down = False
             state.merkur_offer()
-        self.assertEqual(self.messages(logs), ["football: MerkurXtip: Merkur pao", "football: MerkurXtip ponovo radi"])
+        self.assertEqual(self.messages(logs), ["football: MerkurXtip: Merkur pao", "football: MerkurXtip is back"])
 
     def drop_feed(self, *outcomes):
         feed = dash.DropFeed(lambda: "key")
@@ -1559,8 +1559,8 @@ class AppLogTests(unittest.TestCase):
         with self.assertLogs("xtip.server", "INFO") as logs:
             feed.cycle(1)
             feed.cycle(1)
-        self.assertEqual(self.messages(logs)[0], "Drop stream povezan")
-        self.assertTrue(self.messages(logs)[1].startswith("Drop stream prekinut"))
+        self.assertEqual(self.messages(logs)[0], "Drop stream connected")
+        self.assertTrue(self.messages(logs)[1].startswith("Drop stream dropped"))
         self.assertEqual(self.messages(logs)[2], "Drop stream: down")
 
     def test_unexpected_drop_error_logs_its_traceback_once(self):
@@ -1584,7 +1584,7 @@ class AppLogTests(unittest.TestCase):
         with (mock.patch.object(api.s, "get", side_effect=error), mock.patch.object(pw.time, "sleep"),
               self.assertLogs("xtip.pinnwire", "WARNING") as logs, self.assertRaises(RuntimeError)):
             api.get("/x")
-        self.assertIn("/x: ponovni pokušaj", logs.output[0])
+        self.assertIn("/x: retrying", logs.output[0])
         self.assertNotIn("TAJNIKLJUC", logs.output[0])
 
 

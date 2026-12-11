@@ -10,11 +10,11 @@ import { SportOddsModal } from "./sport.jsx";
 
 // Market types shared by every sport (group labels differ per sport: "Ukupno golova", "Ukupno poena" …).
 const ALL_VALUE_GROUPS = [
-  ["all", "Sva tržišta"],
-  ["winner", "Pobednik / 1X2"],
-  ["Hendikep", "Hendikep"],
-  ["Ukupno", "Ukupno"],
-  ["team", "Timovi / igrači"],
+  ["all", "All markets"],
+  ["winner", "Winner / 1X2"],
+  ["Hendikep", "Handicap"],
+  ["Ukupno", "Totals"],
+  ["team", "Teams / players"],
 ];
 const TEAM_PREFIXES = ["Golovi ", "Poeni ", "Gemovi igrač"];
 
@@ -102,16 +102,16 @@ export function AllValuePane({ boards, errors, dayFilter, setDayFilter, query, s
       items: [...rows.entries()].filter(([, row]) => row.v.sport === key).map(([id, row]) => ({
         id,
         key: id,
-        comp: row.v.comp || { key: "other", code: "?", name: `Liga ${row.v.match.leagueId}` },
+        comp: row.v.comp || { key: "other", code: "?", name: `League ${row.v.match.leagueId}` },
         count: row.count,
         extra: fmtEv(row.best),
         extraClass: evClass(row.best),
         active: pick === id,
-        title: `${row.count} ishoda na ${row.matches.size} mečeva, najveća razlika vs fer ${fmtEv(row.best)}`,
+        title: `${row.count} outcomes in ${row.matches.size} matches, largest diff vs fair ${fmtEv(row.best)}`,
       })),
     }));
   }, [levelValues, pick]);
-  const allItem = { id: null, key: "all", label: "Svi sportovi", count: levelValues.length, active: pick === "all" };
+  const allItem = { id: null, key: "all", label: "All sports", count: levelValues.length, active: pick === "all" };
   const sportItems = SPORTS.map(({ key, label }) => ({
     key, label, count: levelValues.filter((v) => v.sport === key).length,
   }));
@@ -136,19 +136,19 @@ export function AllValuePane({ boards, errors, dayFilter, setDayFilter, query, s
           if (item.id == null) setSportSel([]);
           setPick((cur) => (item.id == null || cur === item.id ? "all" : item.id));
         }}
-        label="Value po sportovima"
+        label="Value by sport"
       />
       <div className="content">
         <div className="filters">
           <div className="segmented view-switch">
             <button type="button" className={pick === "all" && !sportSel.length ? "active" : ""}
               onClick={() => { setPick("all"); setSportSel([]); }}
-              title={`${valueList.length} ishoda gde je MX > Pinnacle, od toga ${fairValueCount} gde je MX ≥ fer`}>
-              Svi <span className="view-count">{levelValues.length}</span>
+              title={`${valueList.length} outcomes where MX > Pinnacle, ${fairValueCount} of them where MX ≥ fair`}>
+              All <span className="view-count">{levelValues.length}</span>
             </button>
             {sportItems.map((s) => (
               <button key={s.key} type="button" className={sportSel.includes(s.key) ? "active" : ""}
-                title="Klik bira više sportova"
+                title="Click to pick several sports"
                 onClick={() => {
                   setPick("all");
                   setSportSel((cur) => (cur.includes(s.key) ? cur.filter((k) => k !== s.key) : [...cur, s.key]));
@@ -166,15 +166,15 @@ export function AllValuePane({ boards, errors, dayFilter, setDayFilter, query, s
             ))}
           </div>
           <label className="auto">
-            Tržište
+            Market
             <select value={valueGroup} onChange={(e) => setValueGroup(e.target.value)}>
               {ALL_VALUE_GROUPS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
           <ValueRange min={evMin} max={evMax} setMin={setEvMin} setMax={setEvMax} topOnly={topOnly} setTopOnly={setTopOnly} />
-          <label className="auto" title="Košarka: linije koje Pinnacle nema; fer kvota je procena modelom">
+          <label className="auto" title="Basketball: lines Pinnacle does not quote; the fair price is a model estimate">
             <input type="checkbox" checked={showModeled} onChange={(e) => setShowModeled(e.target.checked)} />
-            modelirano
+            modeled
           </label>
           <div className="segmented">
             {DAY_FILTERS.map(([key, label]) => (
@@ -185,7 +185,7 @@ export function AllValuePane({ boards, errors, dayFilter, setDayFilter, query, s
           </div>
           {searchBox}
           <span className="legend mc-legend">
-            <span className="mc-cell mx-fair">MX ≥ fer</span>
+            <span className="mc-cell mx-fair">MX ≥ fair</span>
             <span className="mc-cell mx-above">MX &gt; Pinnacle</span>
           </span>
         </div>
@@ -194,8 +194,8 @@ export function AllValuePane({ boards, errors, dayFilter, setDayFilter, query, s
             {failed.map(({ key, label }) => (
               <p key={key} className="state error" role="alert">{label}: {errors[key]}</p>
             ))}
-            {loading && !all.length && <p className="state">Učitavam ponudu…</p>}
-            {!loading && !shownValues.length && <p className="state">Nema ishoda za izabrane filtere.</p>}
+            {loading && !all.length && <p className="state">Loading the odds…</p>}
+            {!loading && !shownValues.length && <p className="state">No outcomes for the selected filters.</p>}
             {!!shownValues.length && (
               <ValueTable
                 values={shownValues}

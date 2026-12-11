@@ -1,7 +1,7 @@
 // Value view: filters and the table of outcomes where MerkurXtip beats Pinnacle.
 import { useEffect, useMemo, useState } from "react";
 import { readStored, writeStored } from "./api.js";
-import { evClass, fmt2, fmtEv, fmtKickoffShort, fmtMargins, fmtOdds, marketLine } from "./format.js";
+import { evClass, fmt2, fmtEv, fmtKickoffShort, fmtMargins, fmtOdds, groupLabel, marketLine } from "./format.js";
 import { CompBadge, DerivedTag, KickoffWarning, ModeledTag, StaleTag } from "./ui.jsx";
 import { ChangeTimes } from "./priceHistory.jsx";
 import { SportIcon } from "./menu.jsx";
@@ -10,16 +10,16 @@ import { betId, useBetslip } from "./betslip.jsx";
 
 export const VALUE_LEVELS = [
   ["all", "MX > Pinnacle"],
-  ["fair", "MX ≥ fer"],
-  ["0.02", "MX ≥ fer +2%"],
+  ["fair", "MX ≥ fair"],
+  ["0.02", "MX ≥ fair +2%"],
 ];
 
 export const VALUE_GROUPS = [
-  ["all", "Sva tržišta"],
+  ["all", "All markets"],
   ["1X2", "1X2"],
-  ["Ukupno golova", "Golovi"],
-  ["Hendikep", "Hendikep"],
-  ["team", "Golovi timova"],
+  ["Ukupno golova", "Goals"],
+  ["Hendikep", "Handicap"],
+  ["team", "Team goals"],
 ];
 
 export function valuePasses(value, level, group) {
@@ -53,18 +53,18 @@ export function rangePasses(value, min, max) {
 export function ValueRange({ min, max, setMin, setMax, topOnly, setTopOnly }) {
   return (
     <>
-      <label className="auto" title="Razlika MerkurXtip kvote u odnosu na Pinnacle fer kvotu, u procentima">
-        Razlika od
+      <label className="auto" title="Difference of the MerkurXtip price from the Pinnacle fair price, in percent">
+        Diff from
         <input type="number" step="0.5" className="range-input" placeholder="−∞" value={min}
           onChange={(e) => setMin(e.target.value)} />
-        do
+        to
         <input type="number" step="0.5" className="range-input" placeholder="+∞" value={max}
           onChange={(e) => setMax(e.target.value)} />
         %
       </label>
-      <label className="auto" title="Samo najjača takmičenja">
+      <label className="auto" title="Only the strongest competitions">
         <input type="checkbox" checked={topOnly} onChange={(e) => setTopOnly(e.target.checked)} />
-        samo top lige
+        top leagues only
       </label>
     </>
   );
@@ -79,7 +79,7 @@ const VALUE_SORTS = {
 function SortHeader({ sortKey, sort, setSort, className, title, children }) {
   const active = sort === sortKey;
   return (
-    <th className={`${className || ""} sortable${active ? " sorted" : ""}`} title={`${title}; klik sortira po ovoj koloni`}
+    <th className={`${className || ""} sortable${active ? " sorted" : ""}`} title={`${title}; click to sort by this column`}
       aria-sort={active ? "descending" : "none"} onClick={() => setSort(sortKey)}>
       {children}{active && " ▼"}
     </th>
@@ -109,28 +109,28 @@ export function ValueTable({ values, matchesById, competitions, selectedId, onSe
   return (
     <>
     <div className="mark-bar">
-      <label title="Označeni ishodi (oznake vide svi korisnici ovog servera)">
+      <label title="Marked outcomes (every user of this server sees the marks)">
         <input type="checkbox" checked={hideMarked} onChange={(e) => setHideMarked(e.target.checked)} />
-        sakrij obrađene ({markedCount})
+        hide handled ({markedCount})
       </label>
     </div>
     <div className="board-scroll mc-wrap">
       <table className="mc-board value-board">
         <thead>
           <tr>
-            <th className="mc-match">Meč</th>
-            <th>Tržište</th>
-            <th>Ishod</th>
+            <th className="mc-match">Match</th>
+            <th>Market</th>
+            <th>Outcome</th>
             <th className="mc-group">MX</th>
             <th>PIN</th>
-            <th>Fer</th>
+            <th>Fair</th>
             <SortHeader sortKey="pin" sort={sort} setSort={setSort} className="mc-group"
-              title="MerkurXtip kvota / Pinnacle kvota − 1">MX vs PIN</SortHeader>
+              title="MerkurXtip price / Pinnacle price − 1">MX vs PIN</SortHeader>
             <SortHeader sortKey="fair" sort={sort} setSort={setSort}
-              title="MerkurXtip kvota / Pinnacle fer kvota − 1">MX vs fer</SortHeader>
-            <th className="mc-group" title="Marža tržišta MerkurXtip / Pinnacle">Marža MX / PIN</th>
-            <th className="mc-group" title="Poslednja promena kvote kod MerkurXtip i Pinnacle (podebljano: u poslednjih 15 min)">Promena</th>
-            <th className="mc-group" title="Šta je urađeno sa ishodom; komentare vide svi korisnici">Komentar trejdera</th>
+              title="MerkurXtip price / Pinnacle fair price − 1">MX vs fair</SortHeader>
+            <th className="mc-group" title="Market margin MerkurXtip / Pinnacle">Margin MX / PIN</th>
+            <th className="mc-group" title="Last price change at MerkurXtip and Pinnacle (bold: in the last 15 min)">Change</th>
+            <th className="mc-group" title="What was done about the outcome; every user sees the comments">Trader comment</th>
           </tr>
         </thead>
         <tbody>
@@ -188,19 +188,19 @@ export function ValueTable({ values, matchesById, competitions, selectedId, onSe
                   </div>
                 </td>
                 <td className="value-market">
-                  {v.group}
+                  {groupLabel(v.group)}
                   {v.line != null && <b> {marketLine(v.group, v.line)}</b>}
                   {v.derived && <DerivedTag />}
                   {v.modeled && <ModeledTag />}
                   {v.stale != null && <StaleTag gap={v.stale} />}
-                  {v.period && v.period !== "ft" && <small>{v.periodLabel || "1. poluvreme"}</small>}
+                  {v.period && v.period !== "ft" && <small>{v.periodLabel || "1st half"}</small>}
                 </td>
                 <td className="value-side">
                   <button
                     type="button"
                     className={`slip-mini-btn${picked ? " active" : ""}`}
                     onClick={toggleSlip}
-                    title={picked ? "Ukloni sa tiketa" : "Dodaj na tiket"}
+                    title={picked ? "Remove from the slip" : "Add to the slip"}
                     aria-pressed={picked}
                   >
                     {picked ? "✓" : "+"}

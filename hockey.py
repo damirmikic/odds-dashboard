@@ -31,7 +31,7 @@ COMPETITIONS = [
     {"id": 149037, "key": "mhl", "name": "MHL", "country": "Russia", "code": "MHL", "mx_id": 2313805},
     {"id": 1512, "key": "allsv", "name": "Allsvenskan", "country": "Sweden", "code": "ALL", "mx_id": 2313893},
     {"id": 217161, "key": "ettan", "name": "HockeyEttan", "country": "Sweden", "code": "ETT", "mx_id": 2313834},
-    {"id": 223040, "key": "sdhl", "name": "SDHL (Ž)", "country": "Sweden", "code": "SDHL", "mx_id": 2341149},
+    {"id": 223040, "key": "sdhl", "name": "SDHL (W)", "country": "Sweden", "code": "SDHL", "mx_id": 2341149},
     {"id": 1401, "key": "liiga", "name": "Liiga", "country": "Finland", "code": "LII", "mx_id": 2375725},
     {"id": 4529, "key": "mestis", "name": "Mestis", "country": "Finland", "code": "MES", "mx_id": 2316051},
     {"id": 1379, "key": "u20fin", "name": "Suomi-sarja U20", "country": "Finland", "code": "U20", "mx_id": 2390554},
@@ -40,7 +40,7 @@ COMPETITIONS = [
     {"id": 1532, "key": "nla", "name": "National League", "country": "Switzerland", "code": "NL", "mx_id": 2313897},
     {"id": 1297, "key": "czeext", "name": "Extraliga", "country": "Czech Republic", "code": "CZE", "mx_id": 2313810},
     {"id": 1498, "key": "sloext", "name": "Extraliga", "country": "Slovakia", "code": "SVK", "mx_id": 2313797},
-    {"id": 1497, "key": "slo1", "name": "1. liga", "country": "Slovakia", "code": "SV1", "mx_id": 2314032},
+    {"id": 1497, "key": "slo1", "name": "1. Liga", "country": "Slovakia", "code": "SV1", "mx_id": 2314032},
     {"id": 1282, "key": "bely", "name": "Extraliga", "country": "Belarus", "code": "BLR", "mx_id": 2313833},
     {"id": 1275, "key": "ihl", "name": "Ice Hockey League", "country": "Austria", "code": "AUT", "mx_id": 2329773},
     {"id": 1413, "key": "magnus", "name": "Ligue Magnus", "country": "France", "code": "FRA", "mx_id": 2314123},
@@ -51,24 +51,24 @@ COMPETITIONS = [
     {"id": 206706, "key": "elite", "name": "Elite League", "country": "Great Britain", "code": "UK", "mx_id": 2317614},
     {"id": 1597, "key": "asia", "name": "Asia League", "country": "Asia", "code": "ASIA", "mx_id": 2387174},
     {"id": 1293, "key": "ohl", "name": "OHL", "country": "Canada", "code": "OHL", "mx_id": 2325713},
-    {"id": 280513, "key": "cze2l", "name": "2. liga", "country": "Czech Republic", "code": "CZE2", "mx_id": 2388950},
-    {"id": 206705, "key": "cze1l", "name": "1. liga", "country": "Czech Republic", "code": "CZE1", "mx_id": 2313807},
+    {"id": 280513, "key": "cze2l", "name": "2. Liga", "country": "Czech Republic", "code": "CZE2", "mx_id": 2388950},
+    {"id": 206705, "key": "cze1l", "name": "1. Liga", "country": "Czech Republic", "code": "CZE1", "mx_id": 2313807},
     {"id": 280900, "key": "ecn", "name": "European Cup of Nations", "country": "Europe", "code": "ECN",
      "mx_id": 2391444},
     {"id": 4605, "key": "eht", "name": "Euro Hockey Tour", "country": "Europe", "code": "EHT", "mx_id": 2328104},
-    {"id": 4828, "key": "wcw", "name": "Svetsko prvenstvo (Ž)", "country": "World", "code": "WCW", "mx_id": 2323564},
+    {"id": 4828, "key": "wcw", "name": "World Championship (W)", "country": "World", "code": "WCW", "mx_id": 2323564},
     {"id": 1325, "key": "chl", "name": "Champions Hockey League", "country": "Europe", "code": "CHL", "mx_id": 2323761},
     {"id": 1517, "key": "shl", "name": "SHL", "country": "Sweden", "code": "SHL", "mx_id": 2313733},
     {"id": 206707, "key": "swissl", "name": "Swiss League", "country": "Switzerland", "code": "SUI2", "mx_id": 2314025},
     {"id": 1446, "key": "latl", "name": "Latvian Hockey League", "country": "Latvia", "code": "LAT", "mx_id": 2314027},
     {"id": 222893, "key": "norehl", "name": "Eliteserien", "country": "Norway", "code": "NOR", "mx_id": 2387459},
     {"id": 217164, "key": "nor1dh", "name": "1. divisjon", "country": "Norway", "code": "NOR2", "mx_id": 2314176},
-    {"id": 1604, "key": "intfrw", "name": "Prijateljske utakmice (Ž)", "country": "World", "code": "FRW", "mx_id": 2326954},
+    {"id": 1604, "key": "intfrw", "name": "Friendlies (W)", "country": "World", "code": "FRW", "mx_id": 2326954},
 ]
 MX_COMP = {c["mx_id"]: c["id"] for c in COMPETITIONS}
 
 # (key, label, PinnWire period number or None for the whole game)
-PERIODS = [("ft", "Ceo meč", None), ("p1", "1. period", 1), ("p2", "2. period", 2), ("p3", "3. period", 3)]
+PERIODS = [("ft", "Full match", None), ("p1", "1st period", 1), ("p2", "2nd period", 2), ("p3", "3rd period", 3)]
 NUMBERS = {"ft": 0, "p1": 1, "p2": 2, "p3": 3}
 
 # Each set is (line param, home/over code, away/under code); the param holds the home-side line.
@@ -104,9 +104,9 @@ GROUPS = [
     ("ml", "Pobednik", (("home", "1"), ("away", "2"))),
     ("x12", "1X2", (("home", "1"), ("draw", "X"), ("away", "2"))),
     ("spreads", "Hendikep", (("home", "1"), ("away", "2"))),
-    ("totals", "Ukupno golova", (("over", "Više"), ("under", "Manje"))),
-    ("home", "Golovi domaćin", (("over", "Više"), ("under", "Manje"))),
-    ("away", "Golovi gost", (("over", "Više"), ("under", "Manje"))),
+    ("totals", "Ukupno golova", (("over", "Over"), ("under", "Under"))),
+    ("home", "Golovi domaćin", (("over", "Over"), ("under", "Under"))),
+    ("away", "Golovi gost", (("over", "Over"), ("under", "Under"))),
 ]
 EMPTY = {"x12": None, "spreads": {}, "totals": {}, "home": {}, "away": {}}
 
@@ -200,7 +200,7 @@ def compare(pin, merkur, period="ft", limits=None):
 
 
 PERIOD_LABELS = {key: label for key, label, _ in PERIODS}
-PREFIXES = {"ft": "", "p1": "1.per ", "p2": "2.per ", "p3": "3.per "}
+PREFIXES = {"ft": "", "p1": "1P ", "p2": "2P ", "p3": "3P "}
 
 
 # ------------------------------------------------------------------------- pairing
