@@ -60,17 +60,7 @@ EMPTY = {"ml": None, "x12": None, "spreads": {}, "totals": {}}
 
 BADGES = {HANDBALL: "handball", VOLLEYBALL: "volleyball"}  # badge class of a league
 # PinnWire country -> the name the side menu groups by (the others keep PinnWire's)
-COUNTRIES = {
-    "Serbia": "Srbija", "France": "Francuska", "Germany": "Nemačka", "Spain": "Španija", "Croatia": "Hrvatska",
-    "Slovenia": "Slovenija", "Hungary": "Mađarska", "Romania": "Rumunija", "Poland": "Poljska", "Denmark": "Danska",
-    "Sweden": "Švedska", "Norway": "Norveška", "Macedonia": "Severna Makedonija", "North Macedonia": "Severna Makedonija",
-    "Bosnia and Herzegovina": "Bosna i Hercegovina", "Montenegro": "Crna Gora", "Greece": "Grčka",
-    "Czech Republic": "Češka", "Slovakia": "Slovačka", "Switzerland": "Švajcarska", "Austria": "Austrija",
-    "Portugal": "Portugal", "Italy": "Italija", "Russia": "Rusija", "Turkey": "Turska", "Europe": "Evropa",
-    "International": "Međunarodno", "Brazil": "Brazil", "Argentina": "Argentina", "Iceland": "Island",
-    "Netherlands": "Holandija", "Belgium": "Belgija", "Finland": "Finska", "Lithuania": "Litvanija",
-    "Ukraine": "Ukrajina", "Belarus": "Belorusija", "Bulgaria": "Bugarska", "Egypt": "Egipat", "Qatar": "Katar",
-}
+COUNTRIES = {"Macedonia": "North Macedonia"}
 
 
 # badge codes where the first three letters of the PinnWire country mislead

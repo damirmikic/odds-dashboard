@@ -794,7 +794,7 @@ class TennisTests(unittest.TestCase):
         comps = state.competitions([{"leagueId": "ITF Women Austin"}, {"leagueId": "ATP Lyon"},
                                     {"leagueId": "ATP Lyon"}, {"leagueId": "WTA Osaka"}])
         self.assertEqual([(c["country"], c["name"], c["count"]) for c in comps],
-                         [("ATP", "Lyon", 2), ("WTA", "Osaka", 1), ("ITF žene", "Austin", 1)])
+                         [("ATP", "Lyon", 2), ("WTA", "Osaka", 1), ("ITF Women", "Austin", 1)])
         self.assertEqual(tennis.tournament("ATP Lyon - Doubles"), "ATP Lyon")
 
 
@@ -899,7 +899,7 @@ class HandballTests(unittest.TestCase):
     def test_competition_uses_the_pinnwire_league(self):
         entry = handball.competition(222897, "Serbia - Superliga")
         self.assertEqual((entry["country"], entry["name"], entry["code"], entry["badge"]),
-                         ("Srbija", "Superliga", "SRB", "handball"))
+                         ("Serbia", "Superliga", "SRB", "handball"))
         self.assertEqual(handball.competition(1, "Austria - AVL Women", "V")["badge"], "volleyball")
 
 
@@ -1121,7 +1121,7 @@ class OtherLeagueTests(unittest.TestCase):
         self.assertIsNone(out[0]["merkur"])
         comps = dash.other_competitions(out)
         self.assertEqual((comps[0]["country"], comps[0]["name"], comps[0]["key"]), ("Wales", "Cymru Premier", "x999"))
-        self.assertEqual(dash.split_league("NHL"), ("Ostalo", "NHL"))
+        self.assertEqual(dash.split_league("NHL"), ("Other", "NHL"))
 
     def test_untracked_events_stay_out_of_the_tracked_board(self):
         self.assertFalse(dash.is_tracked(self.event(1, "Bala Town", "Penybont")))

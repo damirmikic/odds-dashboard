@@ -198,7 +198,7 @@ def other_score(pinnacle, merkur):
 def split_league(name):
     """"England - EFL Cup" -> ("England", "EFL Cup"); names without a country stay whole."""
     country, sep, league = (name or "").partition(" - ")
-    return (country.strip(), league.strip()) if sep else ("Ostalo", (name or "").strip())
+    return (country.strip(), league.strip()) if sep else ("Other", (name or "").strip())
 
 
 def other_competitions(matches):

@@ -73,10 +73,10 @@ CATEGORIES = [
     ("ATP Challenger", "Challenger", "CH", "challenger"),
     ("ATP", "ATP", "ATP", "atp"),
     ("WTA", "WTA", "WTA", "wta"),
-    ("ITF Men", "ITF muškarci", "ITF", "itfm"),
-    ("ITF Women", "ITF žene", "ITF", "itfw"),
+    ("ITF Men", "ITF Men", "ITF", "itfm"),
+    ("ITF Women", "ITF Women", "ITF", "itfw"),
 ]
-OTHER_CATEGORY = ("", "Ostalo", "TEN", "tennis")
+OTHER_CATEGORY = ("", "Other", "TEN", "tennis")
 
 
 # ------------------------------------------------------------------------- events
