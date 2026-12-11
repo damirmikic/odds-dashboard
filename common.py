@@ -217,6 +217,19 @@ def women(home, away, league):
     return home, away
 
 
+AGE_MARKERS = ("u17", "u18", "u19", "u20", "u21", "u23")
+
+
+def league_sides(home, away, league):
+    """women() plus the age marker of a youth league ("Italy - Primavera U20") on sides without one: Pinnacle
+    names them "Cagliari", MerkurXtip "Cagliari U20"."""
+    home, away = women(home, away, league)
+    ages = [a for a in AGE_MARKERS if a in side_markers(league)]
+    if len(ages) == 1:
+        home, away = (n if side_markers(n) & set(AGE_MARKERS) else f"{n} {ages[0].upper()}" for n in (home, away))
+    return home, away
+
+
 def other_score(pinnacle, merkur):
     return 0.0 if side_markers(pinnacle) != side_markers(merkur) else mx.name_score(pinnacle, merkur)
 
@@ -257,10 +270,10 @@ def unpaired_other(events, offer, used, merkur_ts=lambda r: r.get("kickOffTime")
     """({pinnacle id} unpaired, {pinnacle id: hint}, {pinnacle id: MerkurXtip row} paired) of untracked events;
     `used` are MerkurXtip ids already paired within the tracked competitions."""
     pin = [{"id": str(e["event_id"]), "comp": "*", "ts": event_ts(e),
-            **dict(zip(("home", "away"), women(e.get("home", ""), e.get("away", ""), e.get("league_name"))))}
+            **dict(zip(("home", "away"), league_sides(e.get("home", ""), e.get("away", ""), e.get("league_name"))))}
            for e in events]
     mer = [{"id": r["id"], "comp": "*", "ts": merkur_ts(r), "row": r,
-            **dict(zip(("home", "away"), women(r.get("home", ""), r.get("away", ""), r.get("leagueName"))))}
+            **dict(zip(("home", "away"), league_sides(r.get("home", ""), r.get("away", ""), r.get("leagueName"))))}
            for r in offer if r["id"] not in used and is_prematch(r)]
     # both team orders: MerkurXtip sometimes lists a game the other way round than Pinnacle
     both_orders = mer + [{**m, "home": m["away"], "away": m["home"]} for m in mer]

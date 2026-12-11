@@ -1117,6 +1117,15 @@ class OtherLeagueTests(unittest.TestCase):
         self.assertEqual(paired["1"]["id"], 11)
         self.assertEqual(missing, {"2"})  # the senior match still does not pair with the women's one
 
+    def test_youth_league_pairs_unmarked_pinnacle_names_with_marked_merkur_names(self):
+        event = {**self.event(1, "Cagliari", "Atalanta"), "league_name": "Italy - Primavera U20"}
+        senior = self.event(2, "Cagliari", "Atalanta")
+        ts = dash.event_ts(event)
+        offer = [{"id": 11, "home": "Cagliari U20", "away": "Atalanta U20", "kickOffTime": ts, "live": False}]
+        missing, _, paired = dash.unpaired_other([event, senior], offer, set())
+        self.assertEqual(paired["1"]["id"], 11)
+        self.assertEqual(missing, {"2"})
+
     def test_pairing_accepts_a_game_listed_the_other_way_round(self):
         events = [self.event(1, "Converge FiberXers", "Rain or Shine Elasto Painters")]
         offer = [{"id": 11, "home": "Rain Or Shine", "away": "Converge Fiberxers",
