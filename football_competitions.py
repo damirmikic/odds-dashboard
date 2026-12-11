@@ -478,6 +478,7 @@ COMPETITIONS = [
     {"id": 196778, "key": "belslw", "name": "Super League (Women)", "country": "Belgium", "code": "BELW",
      "merkur": "BEL SLW"},
     {"id": 10227, "key": "itaprim", "name": "Primavera U20", "country": "Italy", "code": "ITAU20", "merkur": "ITA PV1"},
+    {"id": 222490, "key": "irlmsl", "name": "Munster Senior League", "country": "Ireland", "code": "IRL3M", "merkur": "IRL MSL"},
 ]
 # PinnWire league names never listed in "Nedostaju" (low-interest leagues MerkurXtip does not offer).
 HIDDEN_MISSING_LEAGUES = {
