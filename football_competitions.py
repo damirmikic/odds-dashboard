@@ -479,6 +479,9 @@ COMPETITIONS = [
      "merkur": "BEL SLW"},
     {"id": 10227, "key": "itaprim", "name": "Primavera U20", "country": "Italy", "code": "ITAU20", "merkur": "ITA PV1"},
     {"id": 222490, "key": "irlmsl", "name": "Munster Senior League", "country": "Ireland", "code": "IRL3M", "merkur": "IRL MSL"},
+    {"id": 210126, "key": "mmrnl", "name": "National League", "country": "Myanmar", "code": "MMR", "merkur": "MMR NL"},
+    {"id": 2153, "key": "itasc", "name": "Super Cup", "country": "Italy", "code": "ITASC", "merkur": "ITA SC"},
+    {"id": 10905, "key": "qatcup", "name": "Cup", "country": "Qatar", "code": "QATC", "merkur": "QAT CUP"},
 ]
 # PinnWire league names never listed in "Nedostaju" (low-interest leagues MerkurXtip does not offer).
 HIDDEN_MISSING_LEAGUES = {
