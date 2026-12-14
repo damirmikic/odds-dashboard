@@ -1024,6 +1024,9 @@ td.mc-line { width: 56px; background: var(--mc-max-bg); color: var(--mc-max-ink)
 .comp-badge.belslw { --badge: #ef3340; }
 .comp-badge.itaprim { --badge: #008c45; }
 .comp-badge.irlmsl { --badge: #169b62; }
+.comp-badge.mmrnl { --badge: #34b233; }
+.comp-badge.itasc { --badge: #008c45; }
+.comp-badge.qatcup { --badge: #8a1538; }
 .comp-badge.estcup { --badge: #0072ce; }
 .comp-badge.itasdcup { --badge: #008c45; }
 .comp-badge.omnpro { --badge: #db161b; }
