@@ -109,6 +109,12 @@ COMPETITIONS = [
     {"id": 199579, "key": "fibawcqam", "name": "World Cup Qualifiers Americas", "country": "FIBA", "code": "WCQA", "mx_id": 2322112},
     {"id": 214318, "key": "chnnbl", "name": "NBL", "country": "China", "code": "CHN2", "mx_id": 2342370},
     {"id": 216341, "key": "turtkblw", "name": "TKBL (Women)", "country": "Turkey", "code": "TURW", "mx_id": 2341108},
+    {"id": 210243, "key": "polblkw", "name": "BLK (W)", "country": "Poland", "code": "POLW", "mx_id": 2365074},
+    {"id": 210489, "key": "abaw", "name": "Adriatic League (W)", "country": "Europe", "code": "WABA", "mx_id": 2403460},
+    {"id": 211861, "key": "twnpl", "name": "P League", "country": "Taiwan", "code": "TWN", "mx_id": 2330432},
+    {"id": 210245, "key": "svkextw", "name": "Extraliga (W)", "country": "Slovakia", "code": "SVKW", "mx_id": 2314185},
+    {"id": 210233, "key": "sweblw", "name": "Basketligan (W)", "country": "Sweden", "code": "SWEW", "mx_id": 2339950},
+    {"id": 567, "key": "suisbl", "name": "SB League", "country": "Switzerland", "code": "SUI", "mx_id": 2366322},
 ]
 MX_COMP = {mid: c["id"] for c in COMPETITIONS for mid in (c["mx_id"], *c.get("mx_extra", ()))}
 
