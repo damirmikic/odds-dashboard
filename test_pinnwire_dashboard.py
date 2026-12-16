@@ -386,8 +386,21 @@ class MerkurPairingTests(unittest.TestCase):
         pin = [{"id": "1", "comp": "c", "home": "Santomera", "away": "Mazarron", "ts": 16 * 3600000}]
         mer = [{"id": "m", "comp": "c", "home": "El San Martin Ra", "away": "Lealtad", "ts": 12 * 3600000}]
         self.assertEqual(mx.pair(pin, mer), {})
+        mer[0]["home"] = "Santomera"
+        self.assertEqual(mx.pair(pin, mer), {})
         mer[0]["ts"] = pin[0]["ts"]
         self.assertIn("1", mx.pair(pin, mer))
+
+    def test_one_team_sharing_a_word_is_not_paired(self):
+        # NCAA: Troy - Louisiana Tech was paired with Louisiana Monroe - Louisiana ("Louisiana" covers "Louisiana Tech")
+        pin = [{"id": "1", "comp": "c", "home": "Troy", "away": "Louisiana Tech", "ts": 9 * 3600000}]
+        mer = [{"id": "m", "comp": "c", "home": "Louisiana Monroe", "away": "Louisiana", "ts": 8.5 * 3600000}]
+        self.assertEqual(mx.pair(pin, mer), {})
+        mer.append({"id": "t", "comp": "c", "home": "Troy", "away": "Louisiana Tech", "ts": 9 * 3600000})
+        self.assertEqual(mx.pair(pin, mer)["1"][0]["id"], "t")
+        self.assertFalse(mx.whole_name_match("Louisiana Tech", "Louisiana"))
+        self.assertTrue(mx.whole_name_match("Paris Saint-Germain", "PSG"))
+        self.assertTrue(mx.whole_name_match("Olympiakos", "Olympiacos"))
 
     def test_name_scores(self):
         self.assertEqual(mx.name_score("Paris Saint-Germain", "PSG"), 1.0)
