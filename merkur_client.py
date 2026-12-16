@@ -292,6 +292,21 @@ def name_coverage(a, b):
     return (hits(ta, tb) + hits(tb, ta)) / (2 * (len(ta) + len(tb)))
 
 
+def whole_name_match(a, b):
+    """True when every token of both names is found in the other (or one is the other's initials).
+
+    The test for a pairing that rests on one team alone: "Louisiana" covers "Louisiana Tech" for name_score, but "Tech"
+    is left over, so they are different teams (NCAA: Louisiana, Louisiana Tech, Louisiana Monroe)."""
+    ta, tb = norm_tokens(a), norm_tokens(b)
+    if not ta or not tb:
+        return False
+    short, long_ = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    if len(short) == 1 and len(long_) > 1 and short[0] == "".join(t[0] for t in long_):
+        return True
+    return (all(any(_token_match(x, y) for y in tb) for x in ta)
+            and all(any(_token_match(y, x) for x in ta) for y in tb))
+
+
 # Kickoff gap (minutes) beyond which both team names must match at least partly
 FAR_KICKOFF = 90
 
@@ -320,8 +335,11 @@ def pair(pinnacle, merkur, window_minutes=180, min_score=0.5, score_fn=None):
             if home < min_first:
                 continue
             away = score_fn(p["away"], m["away"])
-            if diff > FAR_KICKOFF and min(home, away) <= 0:
-                continue  # one matching team plus hours of kickoff gap is a coincidence ("San" in Santomera / El San Martin)
+            if min(home, away) <= 0:
+                if diff > FAR_KICKOFF:
+                    continue  # one matching team plus hours of kickoff gap is a coincidence ("San" in Santomera / El San Martin)
+                if not whole_name_match(*((p["home"], m["home"]) if home > 0 else (p["away"], m["away"]))):
+                    continue  # the one team only shares a word ("Louisiana" / "Louisiana Tech"): no evidence left
             score = (home + away) / 2
             if score >= min_score:
                 cover = name_coverage(p["home"], m["home"]) + name_coverage(p["away"], m["away"])
