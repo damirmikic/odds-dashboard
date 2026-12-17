@@ -486,6 +486,11 @@ COMPETITIONS = [
     {"id": 207075, "key": "engwlc", "name": "League Cup (Women)", "country": "England", "code": "ENGWLC", "merkur": "ENG WLC"},
     {"id": 6420, "key": "thacup", "name": "FA Cup", "country": "Thailand", "code": "THAC", "merkur": "THA CUP"},
     {"id": 216406, "key": "nirlc", "name": "League Cup", "country": "Northern Ireland", "code": "NIRLC", "merkur": "NIR LC"},
+    {"id": 258247, "key": "irqcup", "name": "FA Cup", "country": "Iraq", "code": "IRQC", "merkur": "IRQ CUP"},
+    {"id": 202581, "key": "bhrsc", "name": "Super Cup", "country": "Bahrain", "code": "BHRSC", "merkur": "BHR SC"},
+    {"id": 197590, "key": "frau19", "name": "U19 League", "country": "France", "code": "FRAU19", "merkur": "FRA U19"},
+    {"id": 234970, "key": "qatuaesc", "name": "Qatar/UAE Super Cup", "country": "Qatar", "code": "QATUAE",
+     "merkur": "UAE QAT"},
 ]
 # PinnWire league names never listed in "Nedostaju" (low-interest leagues MerkurXtip does not offer).
 HIDDEN_MISSING_LEAGUES = {
